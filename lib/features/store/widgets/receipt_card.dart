@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_layout.dart';
+import '../../../core/widgets/copy_badge_button.dart';
 import 'app_surface_card.dart';
 
-/// Displays the itemized receipt details, optional voucher code copy box, and QR.
+/// Displays the itemized receipt details, interactive voucher code copy box, and QR.
 class ReceiptCard extends StatelessWidget {
   final String productTitle;
   final bool isDirectIdDelivery;
@@ -69,6 +69,12 @@ class ReceiptCard extends StatelessWidget {
             _ReceiptDetailRow(
               label: 'رقم اللاعب (Player ID)',
               value: playerId,
+              trailingWidget: CopyBadgeButton(
+                textToCopy: playerId,
+                defaultLabel: 'نسخ ID',
+                copiedLabel: 'تم النسخ',
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              ),
             ),
           if (voucherCode != null)
             _VoucherCodeBox(voucherCode: voucherCode!),
@@ -128,11 +134,10 @@ class _VoucherCodeBox extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.copy_rounded, size: 19),
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: voucherCode));
-            },
+          CopyBadgeButton(
+            textToCopy: voucherCode,
+            defaultLabel: 'نسخ الكود',
+            copiedLabel: 'تم النسخ',
           ),
         ],
       ),
@@ -144,11 +149,13 @@ class _ReceiptDetailRow extends StatelessWidget {
   final String label;
   final String value;
   final Color? valueColor;
+  final Widget? trailingWidget;
 
   const _ReceiptDetailRow({
     required this.label,
     required this.value,
     this.valueColor,
+    this.trailingWidget,
   });
 
   @override
@@ -167,18 +174,25 @@ class _ReceiptDetailRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: valueColor,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: valueColor,
+                ),
               ),
-            ),
+              if (trailingWidget != null) ...[
+                const SizedBox(width: 8),
+                trailingWidget!,
+              ],
+            ],
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import '../../../core/theme/theme_cubit.dart';
 import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/responsive_page_container.dart';
+import '../../../core/widgets/skeleton_card.dart';
 import '../../printer/cubit/printer_cubit.dart';
 import '../../printer/cubit/printer_state.dart';
 import '../data/mock_store_data.dart';
@@ -22,7 +23,7 @@ import 'product_details_screen.dart';
 import 'transactions_history_screen.dart';
 
 /// Main store catalog screen with wallet summary, search, category filters,
-/// and product grid with staggered entrance and animated switcher transitions.
+/// shimmer skeleton loading states, and product grid with staggered entrance.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -33,6 +34,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedCategory = MockStoreData.allCategory;
   String _searchQuery = '';
+  bool _isLoading = false;
 
   List<ProductModel> get _filteredProducts {
     final normalizedQuery = _searchQuery.trim();
@@ -50,6 +52,20 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       return product.category == _selectedCategory;
     }).toList();
+  }
+
+  void _onCategoryChanged(String category) {
+    if (_selectedCategory == category) return;
+    setState(() {
+      _selectedCategory = category;
+      _isLoading = true;
+    });
+
+    Future.delayed(const Duration(milliseconds: 220), () {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    });
   }
 
   void _openAccountSettings() {
@@ -197,8 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     CategoryFilterBar(
                       categories: MockStoreData.categories,
                       selectedCategory: _selectedCategory,
-                      onCategorySelected: (category) =>
-                          setState(() => _selectedCategory = category),
+                      onCategorySelected: _onCategoryChanged,
                     ),
                     SizedBox(height: layout.itemSpacing),
                   ],
@@ -224,31 +239,38 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   },
-                  child: GridView.builder(
-                    key: ValueKey('grid_${_selectedCategory}_${_searchQuery.isNotEmpty}'),
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: layout.productGridColumns,
-                      crossAxisSpacing: layout.itemSpacing,
-                      mainAxisSpacing: layout.itemSpacing,
-                      childAspectRatio: layout.productCardAspectRatio,
-                    ),
-                    itemCount: filteredProducts.length,
-                    itemBuilder: (context, index) {
-                      final product = filteredProducts[index];
-                      return StaggeredEntranceItem(
-                        key: ValueKey('${_selectedCategory}_${product.title}'),
-                        index: index,
-                        itemDelay: const Duration(milliseconds: 60),
-                        duration: AppAnimations.entrance,
-                        child: ProductGridCard(
-                          product: product,
-                          onTap: () => _openProductDetails(product),
+                  child: _isLoading
+                      ? SkeletonProductGrid(
+                          key: const ValueKey('skeleton_grid'),
+                          crossAxisCount: layout.productGridColumns,
+                          childAspectRatio: layout.productCardAspectRatio,
+                          spacing: layout.itemSpacing,
+                        )
+                      : GridView.builder(
+                          key: ValueKey('grid_${_selectedCategory}_${_searchQuery.isNotEmpty}'),
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: layout.productGridColumns,
+                            crossAxisSpacing: layout.itemSpacing,
+                            mainAxisSpacing: layout.itemSpacing,
+                            childAspectRatio: layout.productCardAspectRatio,
+                          ),
+                          itemCount: filteredProducts.length,
+                          itemBuilder: (context, index) {
+                            final product = filteredProducts[index];
+                            return StaggeredEntranceItem(
+                              key: ValueKey('${_selectedCategory}_${product.title}'),
+                              index: index,
+                              itemDelay: const Duration(milliseconds: 60),
+                              duration: AppAnimations.entrance,
+                              child: ProductGridCard(
+                                product: product,
+                                onTap: () => _openProductDetails(product),
+                              ),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
                 ),
               ),
             ),

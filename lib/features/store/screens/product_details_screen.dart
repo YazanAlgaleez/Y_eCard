@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/responsive_page_container.dart';
 import '../../printer/cubit/printer_cubit.dart';
@@ -19,7 +19,7 @@ import '../widgets/screen_back_header.dart';
 import 'receipt_screen.dart';
 
 /// Displays package options, delivery type, Player ID input, and purchase summary
-/// for a selected [ProductModel].
+/// for a selected [ProductModel] with Hero transitions, animated prices, and shimmer effects.
 class ProductDetailsScreen extends StatefulWidget {
   final ProductModel product;
 
@@ -56,8 +56,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ReceiptScreen(
+      SmoothPageRoute(
+        page: ReceiptScreen(
           productTitle: '${widget.product.title} - ${selectedPackage.label}',
           isDirectIdDelivery: _isDirectIdDelivery,
           playerId: enteredPlayerId.isEmpty
@@ -85,35 +85,52 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         child: Column(
           children: [
             SizedBox(height: layout.itemSpacing),
-            ScreenBackHeader(title: widget.product.title),
-            SizedBox(height: layout.itemSpacing),
-            _ProductWalletBanner(
-              product: widget.product,
-              balanceLabel: formattedBalance,
+            ScreenBackHeader(
+              title: widget.product.title,
+              titleWidget: Hero(
+                tag: 'product_title_${widget.product.title}',
+                child: Material(
+                  color: Colors.transparent,
+                  child: Text(
+                    widget.product.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ),
             ),
-            SizedBox(height: layout.itemSpacing),
-            if (widget.product.supportsDirectId &&
-                widget.product.supportsVoucherCode)
-              DeliveryTypeSelector(
-                isDirectIdSelected: _isDirectIdDelivery,
-                onDeliveryTypeChanged: (isDirectId) =>
-                    setState(() => _isDirectIdDelivery = isDirectId),
-              ),
-            if (widget.product.regions.length > 1) ...[
-              SizedBox(height: layout.smallSpacing),
-              RegionSelectorBar(
-                regions: widget.product.regions,
-                selectedRegion: _selectedRegion,
-                onRegionSelected: (region) =>
-                    setState(() => _selectedRegion = region),
-              ),
-            ],
             SizedBox(height: layout.itemSpacing),
             Expanded(
               child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _ProductWalletBanner(
+                      product: widget.product,
+                      balanceLabel: formattedBalance,
+                    ),
+                    SizedBox(height: layout.itemSpacing),
+                    if (widget.product.supportsDirectId &&
+                        widget.product.supportsVoucherCode) ...[
+                      DeliveryTypeSelector(
+                        isDirectIdSelected: _isDirectIdDelivery,
+                        onDeliveryTypeChanged: (isDirectId) =>
+                            setState(() => _isDirectIdDelivery = isDirectId),
+                      ),
+                      SizedBox(height: layout.smallSpacing),
+                    ],
+                    if (widget.product.regions.length > 1) ...[
+                      RegionSelectorBar(
+                        regions: widget.product.regions,
+                        selectedRegion: _selectedRegion,
+                        onRegionSelected: (region) =>
+                            setState(() => _selectedRegion = region),
+                      ),
+                      SizedBox(height: layout.itemSpacing),
+                    ],
                     PackageOptionGrid(
                       packageOptions: MockStoreData.packageOptions,
                       selectedIndex: _selectedPackageIndex,
@@ -154,10 +171,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       ),
                       const SizedBox(width: 8),
                       Flexible(
-                        child: Text(
-                          '${totalPrice.toStringAsFixed(2)} ${MockStoreData.currencyLabel}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: AnimatedPriceText(
+                          targetPrice: totalPrice,
+                          currency: MockStoreData.currencyLabel,
                           style: TextStyle(
                             fontSize: layout.scaledFontSize(20),
                             fontWeight: FontWeight.w800,
@@ -170,14 +186,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   SizedBox(height: layout.smallSpacing),
                   BlocBuilder<PrinterCubit, PrinterState>(
                     builder: (context, printerState) {
-                      return ElevatedButton(
-                        onPressed: _confirmPurchase,
-                        child: Text(
-                          printerState.isConnected
-                              ? 'تأكيد الشراء وطباعة الإيصال'
-                              : 'تأكيد الشراء',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      return ShimmerSweepEffect(
+                        child: AnimatedPressCard(
+                          onTap: _confirmPurchase,
+                          pressedScale: 0.96,
+                          child: ElevatedButton(
+                            onPressed: _confirmPurchase,
+                            child: Text(
+                              printerState.isConnected
+                                  ? 'تأكيد الشراء وطباعة الإيصال'
+                                  : 'تأكيد الشراء',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ),
                       );
                     },
@@ -214,14 +236,17 @@ class _ProductWalletBanner extends StatelessWidget {
             flex: 3,
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: product.accentColor.withValues(alpha: 0.18),
-                    borderRadius:
-                        BorderRadius.circular(AppDimensions.badgeRadius),
+                Hero(
+                  tag: 'product_icon_${product.title}',
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: product.accentColor.withValues(alpha: 0.18),
+                      borderRadius:
+                          BorderRadius.circular(AppDimensions.badgeRadius),
+                    ),
+                    child: Icon(product.icon, color: product.accentColor),
                   ),
-                  child: Icon(product.icon, color: product.accentColor),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

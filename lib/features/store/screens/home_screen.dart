@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_cubit.dart';
+import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/responsive_page_container.dart';
 import '../../printer/cubit/printer_cubit.dart';
 import '../../printer/cubit/printer_state.dart';
-import '../../theme/cubit/theme_cubit.dart';
 import '../data/mock_store_data.dart';
 import '../models/product_model.dart';
 import '../widgets/app_surface_card.dart';
@@ -21,7 +22,7 @@ import 'product_details_screen.dart';
 import 'transactions_history_screen.dart';
 
 /// Main store catalog screen with wallet summary, search, category filters,
-/// and product grid.
+/// and product grid with staggered entrance and animated switcher transitions.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -54,36 +55,36 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openAccountSettings() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const AccountSettingsScreen()),
+      SmoothPageRoute(page: const AccountSettingsScreen()),
     );
   }
 
   void _openTransactionsHistory() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const TransactionsHistoryScreen()),
+      SmoothPageRoute(page: const TransactionsHistoryScreen()),
     );
   }
 
   void _openPrinterSettings() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const PrinterSettingsScreen()),
+      SmoothPageRoute(page: const PrinterSettingsScreen()),
     );
   }
 
   void _openMerchantLevels() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const LevelsScreen()),
+      SmoothPageRoute(page: const LevelsScreen()),
     );
   }
 
   void _openProductDetails(ProductModel product) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ProductDetailsScreen(product: product),
+      SmoothPageRoute(
+        page: ProductDetailsScreen(product: product),
       ),
     );
   }
@@ -96,99 +97,159 @@ class _HomeScreenState extends State<HomeScreen> {
     final formattedBalance =
         '${MockStoreData.walletBalance.toStringAsFixed(2)} ${MockStoreData.currencyLabel}';
 
+    final quickActionButtons = <Widget>[
+      AnimatedPressCard(
+        onTap: _openTransactionsHistory,
+        pressedScale: 0.95,
+        child: OutlinedButton.icon(
+          onPressed: _openTransactionsHistory,
+          icon: const Icon(Icons.receipt_long_rounded, size: 18),
+          label: const Text(
+            'السجل',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+      BlocBuilder<PrinterCubit, PrinterState>(
+        builder: (context, printerState) {
+          return AnimatedPressCard(
+            onTap: _openPrinterSettings,
+            pressedScale: 0.95,
+            child: OutlinedButton.icon(
+              onPressed: _openPrinterSettings,
+              icon: const Icon(Icons.print_rounded, size: 18),
+              label: Text(
+                printerState.isConnected ? 'الطابعة: متصل' : 'الطابعة',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          );
+        },
+      ),
+    ];
+
     return Scaffold(
       body: ResponsivePageContainer(
-        child: Column(
-          children: [
-            SizedBox(height: layout.itemSpacing),
-            StoreHeader(
-              isDarkMode: isDarkMode,
-              onSupportPressed: () {},
-              onToggleThemePressed: () =>
-                  context.read<ThemeCubit>().toggleTheme(),
-              onAccountPressed: _openAccountSettings,
-            ),
-            SizedBox(height: layout.smallSpacing),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _openTransactionsHistory,
-                    icon: const Icon(Icons.receipt_long_rounded, size: 18),
-                    label: const Text(
-                      'السجل',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverToBoxAdapter(
+              child: StaggeredEntranceItem(
+                index: 0,
+                duration: const Duration(milliseconds: 350),
+                child: Column(
+                  children: [
+                    SizedBox(height: layout.itemSpacing),
+                    StoreHeader(
+                      isDarkMode: isDarkMode,
+                      onSupportPressed: () {},
+                      onToggleThemePressed: () =>
+                          context.read<ThemeCubit>().toggleTheme(),
+                      onAccountPressed: _openAccountSettings,
                     ),
-                  ),
+                    SizedBox(height: layout.smallSpacing),
+                    if (layout.isUltraCompactWidth)
+                      Column(
+                        children: [
+                          quickActionButtons[0],
+                          SizedBox(height: layout.smallSpacing),
+                          quickActionButtons[1],
+                        ],
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(child: quickActionButtons[0]),
+                          SizedBox(width: layout.smallSpacing),
+                          Expanded(child: quickActionButtons[1]),
+                        ],
+                      ),
+                    SizedBox(height: layout.itemSpacing),
+                    ShimmerSweepEffect(
+                      duration: const Duration(milliseconds: 2600),
+                      child: WalletSummaryRow(
+                        balanceLabel: formattedBalance,
+                        tierLabel: MockStoreData.merchantTierLabel,
+                        tierProgress: MockStoreData.merchantTierProgress,
+                        onTierTap: _openMerchantLevels,
+                      ),
+                    ),
+                    SizedBox(height: layout.itemSpacing),
+                    AppSurfaceCard(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: layout.cardPadding,
+                        vertical: 2,
+                      ),
+                      borderRadius: AppDimensions.inputRadius,
+                      child: TextField(
+                        textInputAction: TextInputAction.search,
+                        onChanged: (query) =>
+                            setState(() => _searchQuery = query),
+                        decoration: const InputDecoration(
+                          icon: Icon(Icons.search_rounded, size: 20),
+                          hintText: 'ابحث عن ألعاب، بطاقات...',
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: layout.itemSpacing),
+                    CategoryFilterBar(
+                      categories: MockStoreData.categories,
+                      selectedCategory: _selectedCategory,
+                      onCategorySelected: (category) =>
+                          setState(() => _selectedCategory = category),
+                    ),
+                    SizedBox(height: layout.itemSpacing),
+                  ],
                 ),
-                SizedBox(width: layout.smallSpacing),
-                Expanded(
-                  child: BlocBuilder<PrinterCubit, PrinterState>(
-                    builder: (context, printerState) {
-                      return OutlinedButton.icon(
-                        onPressed: _openPrinterSettings,
-                        icon: const Icon(Icons.print_rounded, size: 18),
-                        label: Text(
-                          printerState.isConnected
-                              ? 'الطابعة: متصل'
-                              : 'الطابعة',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.only(bottom: layout.listBottomPadding),
+              sliver: SliverToBoxAdapter(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 380),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0.0, 0.05),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: GridView.builder(
+                    key: ValueKey('grid_${_selectedCategory}_${_searchQuery.isNotEmpty}'),
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: layout.productGridColumns,
+                      crossAxisSpacing: layout.itemSpacing,
+                      mainAxisSpacing: layout.itemSpacing,
+                      childAspectRatio: layout.productCardAspectRatio,
+                    ),
+                    itemCount: filteredProducts.length,
+                    itemBuilder: (context, index) {
+                      final product = filteredProducts[index];
+                      return StaggeredEntranceItem(
+                        key: ValueKey('${_selectedCategory}_${product.title}'),
+                        index: index,
+                        itemDelay: const Duration(milliseconds: 60),
+                        duration: AppAnimations.entrance,
+                        child: ProductGridCard(
+                          product: product,
+                          onTap: () => _openProductDetails(product),
                         ),
                       );
                     },
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: layout.itemSpacing),
-            WalletSummaryRow(
-              balanceLabel: formattedBalance,
-              tierLabel: MockStoreData.merchantTierLabel,
-              tierProgress: MockStoreData.merchantTierProgress,
-              onTierTap: _openMerchantLevels,
-            ),
-            SizedBox(height: layout.itemSpacing),
-            AppSurfaceCard(
-              padding: EdgeInsets.symmetric(
-                horizontal: layout.cardPadding,
-                vertical: 2,
-              ),
-              borderRadius: AppDimensions.inputRadius,
-              child: TextField(
-                onChanged: (query) => setState(() => _searchQuery = query),
-                decoration: const InputDecoration(
-                  icon: Icon(Icons.search_rounded, size: 20),
-                  hintText: 'ابحث عن ألعاب، بطاقات...',
-                ),
-              ),
-            ),
-            SizedBox(height: layout.itemSpacing),
-            CategoryFilterBar(
-              categories: MockStoreData.categories,
-              selectedCategory: _selectedCategory,
-              onCategorySelected: (category) =>
-                  setState(() => _selectedCategory = category),
-            ),
-            SizedBox(height: layout.itemSpacing),
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.only(bottom: 20),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: layout.productGridColumns,
-                  crossAxisSpacing: layout.itemSpacing,
-                  mainAxisSpacing: layout.itemSpacing,
-                  childAspectRatio: layout.productCardAspectRatio,
-                ),
-                itemCount: filteredProducts.length,
-                itemBuilder: (context, index) {
-                  final product = filteredProducts[index];
-                  return ProductGridCard(
-                    product: product,
-                    onTap: () => _openProductDetails(product),
-                  );
-                },
               ),
             ),
           ],

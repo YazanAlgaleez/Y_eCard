@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_styles.dart';
+import '../theme/app_theme.dart';
 
 /// Lightweight [MediaQuery]-based helper providing both adaptive breakpoints
 /// and clamped fluid sizing across phones, compact screens, and tablets.

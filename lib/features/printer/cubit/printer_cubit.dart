@@ -24,13 +24,20 @@ class PrinterCubit extends Cubit<PrinterState> {
     );
 
     try {
-      final devices = await _printerService.getPairedDevices();
+      final preferredMac =
+          state.lastPrinterMacAddress ?? state.connectedPrinter?.macAddress;
+      final devices = await _printerService.getPairedDevices(
+        preferredMacAddress: preferredMac,
+      );
       if (isClosed) return;
       emit(
         state.copyWith(
           status:
               state.isConnected ? PrinterStatus.connected : PrinterStatus.idle,
           pairedDevices: devices,
+          statusMessage: devices.isEmpty
+              ? 'لا توجد أجهزة بلوتوث مقترنة على الهاتف.'
+              : null,
           clearError: true,
         ),
       );
@@ -70,6 +77,7 @@ class PrinterCubit extends Cubit<PrinterState> {
           status: PrinterStatus.connected,
           isConnected: true,
           connectedPrinter: device,
+          lastPrinterMacAddress: device.macAddress,
           statusMessage: 'تم الاتصال بالطابعة: ${device.name}',
           clearError: true,
         ),

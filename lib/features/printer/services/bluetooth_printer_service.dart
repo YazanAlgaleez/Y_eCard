@@ -8,7 +8,6 @@ import 'package:y_ecard/features/printer/services/esc_pos_receipt_rasterizer.dar
 import '../models/printer_device_model.dart';
 import '../models/receipt_print_data.dart';
 
-
 /// Exception thrown by [BluetoothPrinterService] with a user-facing Arabic message.
 class PrinterServiceException implements Exception {
   final String message;
@@ -22,11 +21,80 @@ class PrinterServiceException implements Exception {
 /// Manages Bluetooth permissions, paired device discovery, printer connection,
 /// and line-by-line ESC/POS receipt printing via `print_bluetooth_thermal`.
 class BluetoothPrinterService {
+  static const List<String> _printerNameKeywords = <String>[
+    'qs-',
+    'qs58',
+    'printer',
+    'print',
+    'mpt',
+    'ep58',
+    '58mm',
+    '80mm',
+    'pos',
+    'thermal',
+    'rpp',
+    'zj-',
+    'bt-',
+  ];
+
   final EscPosLineFormatter _lineFormatter;
 
   const BluetoothPrinterService({
     EscPosLineFormatter lineFormatter = const EscPosLineFormatter(),
   }) : _lineFormatter = lineFormatter;
+
+  /// Returns `true` when [device] matches a known thermal printer name pattern
+  /// or matches [preferredMacAddress] (last used printer).
+  bool isLikelyPrinterDevice(
+    PrinterDeviceModel device, {
+    String? preferredMacAddress,
+  }) {
+    final normalizedPreferredMac = preferredMacAddress?.trim().toLowerCase();
+    if (normalizedPreferredMac != null &&
+        normalizedPreferredMac.isNotEmpty &&
+        device.macAddress.trim().toLowerCase() == normalizedPreferredMac) {
+      return true;
+    }
+
+    final normalizedName = device.name.trim().toLowerCase();
+    return _printerNameKeywords.any(normalizedName.contains);
+  }
+
+  /// Filters and prioritizes paired [devices] so only recognized thermal printers
+  /// (and [preferredMacAddress]) are returned. Returns an empty list when none match.
+  List<PrinterDeviceModel> filterPairedPrinters(
+    List<PrinterDeviceModel> devices, {
+    String? preferredMacAddress,
+  }) {
+    final matched = devices
+        .where(
+          (device) => isLikelyPrinterDevice(
+            device,
+            preferredMacAddress: preferredMacAddress,
+          ),
+        )
+        .toList(growable: false);
+
+    if (matched.isEmpty) {
+      return const <PrinterDeviceModel>[];
+    }
+
+    final normalizedPreferredMac = preferredMacAddress?.trim().toLowerCase();
+    if (normalizedPreferredMac == null || normalizedPreferredMac.isEmpty) {
+      return matched;
+    }
+
+    final preferred = <PrinterDeviceModel>[];
+    final others = <PrinterDeviceModel>[];
+    for (final device in matched) {
+      if (device.macAddress.trim().toLowerCase() == normalizedPreferredMac) {
+        preferred.add(device);
+      } else {
+        others.add(device);
+      }
+    }
+    return <PrinterDeviceModel>[...preferred, ...others];
+  }
 
   Future<void> ensureReady() async {
     if (kIsWeb) {
@@ -82,11 +150,13 @@ class BluetoothPrinterService {
     }
   }
 
-  Future<List<PrinterDeviceModel>> getPairedDevices() async {
+  Future<List<PrinterDeviceModel>> getPairedDevices({
+    String? preferredMacAddress,
+  }) async {
     await ensureReady();
 
     final devices = await PrintBluetoothThermal.pairedBluetooths;
-    return devices
+    final allPairedDevices = devices
         .where((device) => device.macAdress.trim().isNotEmpty)
         .map(
           (device) => PrinterDeviceModel(
@@ -97,6 +167,11 @@ class BluetoothPrinterService {
           ),
         )
         .toList(growable: false);
+
+    return filterPairedPrinters(
+      allPairedDevices,
+      preferredMacAddress: preferredMacAddress,
+    );
   }
 
   Future<bool> isConnected() async {

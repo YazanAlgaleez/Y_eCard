@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../models/product_model.dart';
 import 'app_surface_card.dart';
 
-/// Displays an individual product card inside the home catalog grid.
+/// Displays an individual product card inside the home catalog grid with Hero transition support.
 class ProductGridCard extends StatelessWidget {
   final ProductModel product;
   final VoidCallback onTap;
@@ -29,7 +28,7 @@ class ProductGridCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerEnd,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -54,33 +53,42 @@ class ProductGridCard extends StatelessWidget {
             child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Container(
-                  width: layout.productIconBoxSize,
-                  height: layout.productIconBoxSize,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      colors: [
-                        product.accentColor.withValues(alpha: 0.28),
-                        product.accentColor.withValues(alpha: 0.08),
-                      ],
+                child: Hero(
+                  tag: 'product_icon_${product.title}',
+                  child: Container(
+                    width: layout.productIconBoxSize,
+                    height: layout.productIconBoxSize,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        colors: [
+                          product.accentColor.withValues(alpha: 0.28),
+                          product.accentColor.withValues(alpha: 0.08),
+                        ],
+                      ),
                     ),
-                  ),
-                  child: Icon(
-                    product.icon,
-                    size: layout.productIconSize,
-                    color: product.accentColor,
+                    child: Icon(
+                      product.icon,
+                      size: layout.productIconSize,
+                      color: product.accentColor,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
           const Spacer(),
-          Text(
-            product.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium,
+          Hero(
+            tag: 'product_title_${product.title}',
+            child: Material(
+              color: Colors.transparent,
+              child: Text(
+                product.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
           ),
           if (product.regionNote != null) ...[
             const SizedBox(height: 2),

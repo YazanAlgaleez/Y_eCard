@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_animations.dart';
 
-/// Lightweight bordered surface card without BackdropFilter or BoxShadow
-/// for smooth Android rendering performance.
+/// Lightweight bordered surface card with smooth touch feedback and animations.
 class AppSurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -35,23 +34,38 @@ class AppSurfaceCard extends StatelessWidget {
 
     final radius = BorderRadius.circular(borderRadius);
 
-    return Material(
-      color: resolvedSurface,
-      shape: RoundedRectangleBorder(
+    final cardContent = AnimatedContainer(
+      duration: AppAnimations.fast,
+      curve: AppAnimations.defaultCurve,
+      decoration: BoxDecoration(
+        color: resolvedSurface,
         borderRadius: radius,
-        side: BorderSide(
+        border: Border.all(
           color: resolvedBorder,
           width: isSelected ? 1.5 : 1.0,
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? Padding(padding: padding, child: child)
-          : InkWell(
-              onTap: onTap,
-              borderRadius: radius,
-              child: Padding(padding: padding, child: child),
-            ),
+      child: Material(
+        color: Colors.transparent,
+        child: onTap == null
+            ? Padding(padding: padding, child: child)
+            : InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: Padding(padding: padding, child: child),
+              ),
+      ),
     );
+
+    if (onTap != null) {
+      return InteractiveScaleBounce(
+        onTap: onTap,
+        pressedScale: 0.98,
+        child: cardContent,
+      );
+    }
+
+    return cardContent;
   }
 }

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../models/package_option_model.dart';
 import 'app_surface_card.dart';
 
-/// Displays selectable package denominations and prices in a two-column grid.
+/// Displays selectable package denominations and prices in a grid with staggered entrance and spring feedback.
 class PackageOptionGrid extends StatelessWidget {
   final List<PackageOptionModel> packageOptions;
   final int selectedIndex;
@@ -38,7 +39,7 @@ class PackageOptionGrid extends StatelessWidget {
         final packageOption = packageOptions[index];
         final isSelected = selectedIndex == index;
 
-        return AppSurfaceCard(
+        final cardWidget = AppSurfaceCard(
           padding: EdgeInsets.symmetric(
             horizontal: layout.smallSpacing,
             vertical: layout.smallSpacing,
@@ -69,6 +70,13 @@ class PackageOptionGrid extends StatelessWidget {
               ),
             ],
           ),
+        );
+
+        return StaggeredEntranceItem(
+          index: index,
+          itemDelay: const Duration(milliseconds: 50),
+          duration: const Duration(milliseconds: 380),
+          child: cardWidget,
         );
       },
     );

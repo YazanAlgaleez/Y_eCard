@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
 import 'app_surface_card.dart';
 
 /// Segmented control allowing the user to pick between direct Player ID top-up
@@ -59,21 +58,24 @@ class _DeliverySegmentButton extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppDimensions.badgeRadius),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryViolet : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppDimensions.badgeRadius),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: isSelected ? AppColors.pureWhite : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 42),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primaryViolet : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppDimensions.badgeRadius),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: isSelected ? AppColors.pureWhite : null,
+              ),
             ),
           ),
         ),

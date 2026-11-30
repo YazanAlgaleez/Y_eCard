@@ -29,7 +29,7 @@ class TransactionsHistoryScreen extends StatelessWidget {
               child: BlocBuilder<PrinterCubit, PrinterState>(
                 builder: (context, printerState) {
                   return ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 20),
+                    padding: EdgeInsets.only(bottom: layout.listBottomPadding),
                     itemCount: MockStoreData.recentTransactions.length,
                     separatorBuilder: (_, __) =>
                         SizedBox(height: layout.smallSpacing),

@@ -39,7 +39,9 @@ class EscPosLineFormatter {
     payloads.add(_composeLine('------------------'));
     payloads.add(_composeLine('${receipt.referenceLabel}: [${receipt.referenceValue}]', bold: true));
     payloads.add(_composeLine('${receipt.timestamp}  |  Thank you'));
-    payloads.add(_composeLine('${receipt.divby}',bold: true));
+    if (receipt.divby != null && receipt.divby!.trim().isNotEmpty) {
+      payloads.add(_composeLine(receipt.divby!.trim(), bold: true));
+    }
 
     return payloads;
   }

@@ -1,6 +1,14 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
+import 'app_colors.dart';
+import 'app_effects.dart';
+import 'app_text_styles.dart';
+
+export 'app_colors.dart';
+export 'app_effects.dart';
+export 'app_fonts.dart';
+export 'app_text_styles.dart';
 
 /// Shared spacing, corner radii, and component dimensions.
 abstract final class AppDimensions {
@@ -20,8 +28,8 @@ abstract final class AppDimensions {
   static const double secondaryButtonHeight = 48.0;
 }
 
-/// Centralized light and dark themes, typography, and component styles.
-abstract final class AppStyles {
+/// Centralized light and dark ThemeData builder and definitions.
+abstract final class AppTheme {
   static final ThemeData lightTheme = _buildTheme(
     brightness: Brightness.light,
     backgroundColor: AppColors.lightBackground,
@@ -69,6 +77,29 @@ abstract final class AppStyles {
       primaryColor: AppColors.primaryViolet,
       dividerColor: borderColor,
       colorScheme: colorScheme,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+          TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: backgroundColor,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: primaryTextColor),
+        titleTextStyle: AppTextStyles.titleLarge.copyWith(color: primaryTextColor),
+      ),
+      cardTheme: const CardThemeData(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppEffects.radius20,
+        ),
+      ),
       textTheme: _buildTextTheme(
         primaryTextColor: primaryTextColor,
         secondaryTextColor: secondaryTextColor,
@@ -82,15 +113,12 @@ abstract final class AppStyles {
             const Size(double.infinity, AppDimensions.primaryButtonHeight),
           ),
           shape: WidgetStateProperty.all(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimensions.buttonRadius),
+            const RoundedRectangleBorder(
+              borderRadius: AppEffects.radius16,
             ),
           ),
           textStyle: WidgetStateProperty.all(
-            const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
+            AppTextStyles.primaryButton,
           ),
         ),
       ),
@@ -102,15 +130,12 @@ abstract final class AppStyles {
           ),
           side: WidgetStateProperty.all(BorderSide(color: borderColor)),
           shape: WidgetStateProperty.all(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimensions.buttonRadius),
+            const RoundedRectangleBorder(
+              borderRadius: AppEffects.radius16,
             ),
           ),
           textStyle: WidgetStateProperty.all(
-            const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            AppTextStyles.secondaryButton,
           ),
         ),
       ),
@@ -122,43 +147,38 @@ abstract final class AppStyles {
         ),
         trackColor: WidgetStateProperty.resolveWith<Color?>(
           (states) => states.contains(WidgetState.selected)
-              ? AppColors.emeraldMint.withValues(alpha: 0.45)
+              ? AppColors.mintTrack
               : null,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: InputBorder.none,
-        hintStyle: TextStyle(
-          fontSize: 13,
+        hintStyle: AppTextStyles.inputHint.copyWith(
           color: secondaryTextColor,
         ),
         prefixIconColor: secondaryTextColor,
       ),
       iconTheme: IconThemeData(color: primaryTextColor),
       dividerTheme: DividerThemeData(
-        color: isDark
-            ? AppColors.darkBorder
-            : AppColors.lightBorder,
+        color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         thickness: 1,
       ),
-      snackBarTheme: SnackBarThemeData(
+      snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimensions.badgeRadius),
+          borderRadius: AppEffects.radius12,
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surfaceColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimensions.cardRadius),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppEffects.radius20,
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surfaceColor,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppDimensions.cardRadius),
-          ),
+          borderRadius: AppEffects.bottomSheetRadius,
         ),
       ),
     );
@@ -169,42 +189,28 @@ abstract final class AppStyles {
     required Color secondaryTextColor,
   }) {
     return TextTheme(
-      headlineSmall: TextStyle(
-        fontSize: 21,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.4,
+      headlineSmall: AppTextStyles.headlineSmall.copyWith(
         color: primaryTextColor,
       ),
-      titleLarge: TextStyle(
-        fontSize: 19,
-        fontWeight: FontWeight.bold,
+      titleLarge: AppTextStyles.titleLarge.copyWith(
         color: primaryTextColor,
       ),
-      titleMedium: TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.bold,
+      titleMedium: AppTextStyles.titleMedium.copyWith(
         color: primaryTextColor,
       ),
-      titleSmall: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.bold,
+      titleSmall: AppTextStyles.titleSmall.copyWith(
         color: primaryTextColor,
       ),
-      bodyLarge: TextStyle(
-        fontSize: 14,
+      bodyLarge: AppTextStyles.bodyLarge.copyWith(
         color: primaryTextColor,
       ),
-      bodyMedium: TextStyle(
-        fontSize: 13,
+      bodyMedium: AppTextStyles.bodyMedium.copyWith(
         color: primaryTextColor,
       ),
-      bodySmall: TextStyle(
-        fontSize: 12,
+      bodySmall: AppTextStyles.bodySmall.copyWith(
         color: secondaryTextColor,
       ),
-      labelMedium: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
+      labelMedium: AppTextStyles.labelMedium.copyWith(
         color: primaryTextColor,
       ),
     );

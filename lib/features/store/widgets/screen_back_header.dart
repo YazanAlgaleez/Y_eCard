@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Shared top bar with a back navigation button and screen title.
+/// Shared top bar with a back navigation button and screen title or custom title widget.
 class ScreenBackHeader extends StatelessWidget {
   final String title;
+  final Widget? titleWidget;
   final VoidCallback? onBackPressed;
 
   const ScreenBackHeader({
     super.key,
     required this.title,
+    this.titleWidget,
     this.onBackPressed,
   });
 
@@ -21,12 +23,13 @@ class ScreenBackHeader extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          child: titleWidget ??
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
         ),
       ],
     );

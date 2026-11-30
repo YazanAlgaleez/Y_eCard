@@ -1,8 +1,8 @@
+import '../../../core/utils/app_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/responsive_page_container.dart';
 import '../../printer/cubit/printer_cubit.dart';
@@ -53,7 +53,7 @@ class ReceiptScreen extends StatelessWidget {
   void _openPrinterSettings(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const PrinterSettingsScreen()),
+      SmoothPageRoute(page: const PrinterSettingsScreen()),
     );
   }
 
@@ -102,6 +102,7 @@ class ReceiptScreen extends StatelessWidget {
                     ..hideCurrentSnackBar()
                     ..showSnackBar(
                       SnackBar(
+                        width: layout.floatingSnackBarWidth,
                         content: Text(printerState.errorMessage!),
                         backgroundColor: Theme.of(context).colorScheme.error,
                       ),
@@ -112,6 +113,7 @@ class ReceiptScreen extends StatelessWidget {
                     ..hideCurrentSnackBar()
                     ..showSnackBar(
                       SnackBar(
+                        width: layout.floatingSnackBarWidth,
                         content: Text(printerState.statusMessage!),
                         backgroundColor: AppColors.emeraldMint,
                       ),
@@ -173,7 +175,11 @@ class ReceiptScreen extends StatelessWidget {
                           (route) => route.isFirst,
                         );
                       },
-                      child: const Text('طلب جديد'),
+                      child: const Text(
+                        'طلب جديد',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     SizedBox(height: layout.itemSpacing),
                   ],
@@ -192,8 +198,10 @@ class _OrderSuccessBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final layout = ResponsiveLayout.of(context);
+
     return Container(
-      padding: const EdgeInsets.all(AppDimensions.cardPadding),
+      padding: EdgeInsets.all(layout.cardPadding),
       decoration: BoxDecoration(
         color: AppColors.emeraldMint.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(AppDimensions.buttonRadius),
@@ -205,7 +213,7 @@ class _OrderSuccessBanner extends StatelessWidget {
             color: AppColors.emeraldMint,
             size: 28,
           ),
-          const SizedBox(width: AppDimensions.itemSpacing),
+          SizedBox(width: layout.itemSpacing),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

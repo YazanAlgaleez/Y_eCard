@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/responsive_layout.dart';
+import '../../../core/widgets/responsive_page_container.dart';
 import '../../printer/cubit/printer_cubit.dart';
 import '../../printer/cubit/printer_state.dart';
 import '../../printer/models/receipt_print_data.dart';
+import '../widgets/app_surface_card.dart';
+import '../widgets/screen_back_header.dart';
 
 /// Independent Bluetooth thermal printer settings screen.
 class PrinterSettingsScreen extends StatefulWidget {
@@ -27,13 +31,14 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
       orderNumber: 'ORD-1001',
       timestamp: '2026-11-27 17:45',
       remainingBalance: 0.0,
-      divby: "by ENG YAZAN ALGALEEZ",
+      divby: 'by ENG YAZAN ALGALEEZ',
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final errorColor = Theme.of(context).colorScheme.error;
+    final layout = ResponsiveLayout.of(context);
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
@@ -42,165 +47,247 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('إعدادات الطابعة'),
-        ),
-        body: BlocConsumer<PrinterCubit, PrinterState>(
-          listenWhen: (previous, current) =>
-              previous.errorMessage != current.errorMessage ||
-              previous.statusMessage != current.statusMessage ||
-              previous.status != current.status,
-          listener: (context, printerState) {
-            final messenger = ScaffoldMessenger.of(context);
-            final errorMsg = printerState.errorMessage;
-            final statusMsg = printerState.statusMessage;
+        body: ResponsivePageContainer(
+          child: Column(
+            children: [
+              SizedBox(height: layout.itemSpacing),
+              const ScreenBackHeader(title: 'إعدادات الطابعة'),
+              SizedBox(height: layout.itemSpacing),
+              Expanded(
+                child: BlocConsumer<PrinterCubit, PrinterState>(
+                  listenWhen: (previous, current) =>
+                      previous.errorMessage != current.errorMessage ||
+                      previous.statusMessage != current.statusMessage ||
+                      previous.status != current.status,
+                  listener: (context, printerState) {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final errorMsg = printerState.errorMessage;
+                    final statusMsg = printerState.statusMessage;
 
-            if (errorMsg != null && errorMsg.isNotEmpty) {
-              messenger
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(errorMsg),
-                    backgroundColor: errorColor,
-                  ),
-                );
-            } else if (printerState.status == PrinterStatus.printSuccess &&
-                statusMsg != null &&
-                statusMsg.isNotEmpty) {
-              messenger
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(statusMsg),
-                    backgroundColor: AppColors.emeraldMint,
-                  ),
-                );
-            }
-          },
-          builder: (context, printerState) {
-            final cubit = context.read<PrinterCubit>();
-            final isConnected = printerState.isConnected;
-            final isPrinting = printerState.status == PrinterStatus.printing;
-            final devices = printerState.pairedDevices;
+                    if (errorMsg != null && errorMsg.isNotEmpty) {
+                      messenger
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            width: layout.floatingSnackBarWidth,
+                            content: Text(errorMsg),
+                            backgroundColor: errorColor,
+                          ),
+                        );
+                    } else if (printerState.status ==
+                            PrinterStatus.printSuccess &&
+                        statusMsg != null &&
+                        statusMsg.isNotEmpty) {
+                      messenger
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            width: layout.floatingSnackBarWidth,
+                            content: Text(statusMsg),
+                            backgroundColor: AppColors.emeraldMint,
+                          ),
+                        );
+                    }
+                  },
+                  builder: (context, printerState) {
+                    final cubit = context.read<PrinterCubit>();
+                    final isConnected = printerState.isConnected;
+                    final isPrinting =
+                        printerState.status == PrinterStatus.printing;
+                    final devices = printerState.pairedDevices;
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    isConnected
-                        ? 'متصل: ${printerState.printerName ?? 'طابعة بلوتوث'}'
-                        : 'غير متصل',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: isConnected ? AppColors.emeraldMint : null,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (isConnected)
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed:
-                            printerState.isBusy ? null : cubit.disconnectPrinter,
-                        child: const Text('فصل الطابعة'),
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed:
-                            printerState.isBusy ? null : cubit.loadPairedPrinters,
-                        child: Text(
-                          printerState.isScanning
-                              ? 'جاري البحث...'
-                              : 'بحث عن الطابعات المقترنة',
-                        ),
-                      ),
-                    ),
-                  if (printerState.errorMessage != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      printerState.errorMessage!,
-                      style: TextStyle(color: errorColor, fontSize: 13),
-                    ),
-                  ],
-                  if (printerState.statusMessage != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      printerState.statusMessage!,
-                      style: const TextStyle(
-                        color: AppColors.emeraldMint,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                  if (devices.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    const Text(
-                      'الطابعات المقترنة:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 8),
-                    for (final device in devices)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              '${device.name} (${device.macAddress})',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 4),
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: ElevatedButton(
-                                onPressed: printerState.isBusy ||
-                                        printerState
-                                                .connectedPrinter?.macAddress ==
-                                            device.macAddress
-                                    ? null
-                                    : () => cubit.connectToPrinter(device),
-                                child: Text(
-                                  printerState.connectedPrinter?.macAddress ==
-                                          device.macAddress
-                                      ? 'متصل'
-                                      : 'اتصال',
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.only(bottom: layout.listBottomPadding),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppSurfaceCard(
+                            padding: EdgeInsets.all(layout.cardPadding),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.print_rounded,
+                                      color: isConnected
+                                          ? AppColors.emeraldMint
+                                          : Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.color,
+                                    ),
+                                    SizedBox(width: layout.smallSpacing),
+                                    Expanded(
+                                      child: Text(
+                                        isConnected
+                                            ? 'متصل: ${printerState.printerName ?? 'طابعة بلوتوث'}'
+                                            : 'غير متصل',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: isConnected
+                                              ? AppColors.emeraldMint
+                                              : null,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
+                                SizedBox(height: layout.itemSpacing),
+                                if (isConnected)
+                                  ElevatedButton(
+                                    onPressed: printerState.isBusy
+                                        ? null
+                                        : cubit.disconnectPrinter,
+                                    child: const Text(
+                                      'فصل الطابعة',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  )
+                                else
+                                  ElevatedButton(
+                                    onPressed: printerState.isBusy
+                                        ? null
+                                        : cubit.loadPairedPrinters,
+                                    child: Text(
+                                      printerState.isScanning
+                                          ? 'جاري البحث...'
+                                          : 'بحث عن الطابعات المقترنة',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (printerState.errorMessage != null) ...[
+                            SizedBox(height: layout.smallSpacing),
+                            Text(
+                              printerState.errorMessage!,
+                              style: TextStyle(color: errorColor, fontSize: 13),
+                            ),
+                          ],
+                          if (printerState.statusMessage != null) ...[
+                            SizedBox(height: layout.smallSpacing),
+                            Text(
+                              printerState.statusMessage!,
+                              style: const TextStyle(
+                                color: AppColors.emeraldMint,
+                                fontSize: 13,
                               ),
                             ),
                           ],
-                        ),
+                          if (devices.isNotEmpty) ...[
+                            SizedBox(height: layout.sectionSpacing),
+                            Text(
+                              'الطابعات المقترنة:',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            SizedBox(height: layout.smallSpacing),
+                            for (final device in devices)
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: layout.smallSpacing,
+                                ),
+                                child: AppSurfaceCard(
+                                  padding: EdgeInsets.all(layout.cardPadding),
+                                  isSelected: printerState
+                                          .connectedPrinter?.macAddress ==
+                                      device.macAddress,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              device.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleSmall,
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              printerState.lastPrinterMacAddress ==
+                                                      device.macAddress
+                                                  ? 'آخر طابعة مستخدمة • ${device.macAddress}'
+                                                  : device.macAddress,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(width: layout.smallSpacing),
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          minWidth: 88,
+                                          minHeight: 44,
+                                        ),
+                                        child: OutlinedButton(
+                                          style: OutlinedButton.styleFrom(
+                                            minimumSize: const Size(88, 44),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                            ),
+                                          ),
+                                          onPressed: printerState.isBusy ||
+                                                  printerState.connectedPrinter
+                                                          ?.macAddress ==
+                                                      device.macAddress
+                                              ? null
+                                              : () =>
+                                                  cubit.connectToPrinter(device),
+                                          child: Text(
+                                            printerState.connectedPrinter
+                                                        ?.macAddress ==
+                                                    device.macAddress
+                                                ? 'متصل'
+                                                : 'اتصال',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                          if (isConnected) ...[
+                            SizedBox(height: layout.itemSpacing),
+                            ElevatedButton(
+                              onPressed: isPrinting
+                                  ? null
+                                  : () => cubit.printReceipt(_buildTestReceipt()),
+                              child: Text(
+                                isPrinting
+                                    ? 'جاري طباعة الإيصال التجريبي...'
+                                    : 'طباعة إيصال تجريبي',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                  ],
-                  if (isConnected) ...[
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: isPrinting
-                            ? null
-                            : () => cubit.printReceipt(_buildTestReceipt()),
-                        child: Text(
-                          isPrinting
-                              ? 'جاري طباعة الإيصال التجريبي...'
-                              : 'طباعة إيصال تجريبي',
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+                    );
+                  },
+                ),
               ),
-            );
-          },
+            ],
+          ),
         ),
       ),
     );

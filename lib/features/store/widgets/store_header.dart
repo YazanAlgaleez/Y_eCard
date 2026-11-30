@@ -105,21 +105,32 @@ class _HeaderCircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final buttonSize = ResponsiveLayout.of(context).headerButtonSize;
+    final layout = ResponsiveLayout.of(context);
+    final buttonSize = layout.headerButtonSize;
     final buttonBackground =
         isDark ? AppColors.darkElevatedSurface : AppColors.lightElevatedSurface;
 
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        width: buttonSize,
-        height: buttonSize,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: buttonBackground,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: layout.minTouchTarget,
+        minHeight: layout.minTouchTarget,
+      ),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(22),
+        child: Center(
+          widthFactor: 1.0,
+          heightFactor: 1.0,
+          child: Container(
+            width: buttonSize,
+            height: buttonSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: buttonBackground,
+            ),
+            child: Icon(icon, size: 20, color: iconColor),
+          ),
         ),
-        child: Icon(icon, size: 20, color: iconColor),
       ),
     );
   }

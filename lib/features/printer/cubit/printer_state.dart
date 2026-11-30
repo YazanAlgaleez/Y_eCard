@@ -18,6 +18,7 @@ class PrinterState {
   final PrinterStatus status;
   final bool isConnected;
   final PrinterDeviceModel? connectedPrinter;
+  final String? lastPrinterMacAddress;
   final List<PrinterDeviceModel> pairedDevices;
   final String? errorMessage;
   final String? statusMessage;
@@ -26,6 +27,7 @@ class PrinterState {
     this.status = PrinterStatus.idle,
     this.isConnected = false,
     this.connectedPrinter,
+    this.lastPrinterMacAddress,
     this.pairedDevices = const <PrinterDeviceModel>[],
     this.errorMessage,
     this.statusMessage,
@@ -42,6 +44,7 @@ class PrinterState {
     PrinterStatus? status,
     bool? isConnected,
     PrinterDeviceModel? connectedPrinter,
+    String? lastPrinterMacAddress,
     List<PrinterDeviceModel>? pairedDevices,
     String? errorMessage,
     String? statusMessage,
@@ -55,6 +58,8 @@ class PrinterState {
       connectedPrinter: clearConnectedPrinter
           ? null
           : (connectedPrinter ?? this.connectedPrinter),
+      lastPrinterMacAddress:
+          lastPrinterMacAddress ?? this.lastPrinterMacAddress,
       pairedDevices: pairedDevices ?? this.pairedDevices,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       statusMessage:
@@ -69,6 +74,7 @@ class PrinterState {
         other.status == status &&
         other.isConnected == isConnected &&
         other.connectedPrinter == connectedPrinter &&
+        other.lastPrinterMacAddress == lastPrinterMacAddress &&
         listEquals(other.pairedDevices, pairedDevices) &&
         other.errorMessage == errorMessage &&
         other.statusMessage == statusMessage;
@@ -79,6 +85,7 @@ class PrinterState {
         status,
         isConnected,
         connectedPrinter,
+        lastPrinterMacAddress,
         Object.hashAll(pairedDevices),
         errorMessage,
         statusMessage,

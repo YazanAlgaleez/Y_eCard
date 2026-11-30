@@ -23,34 +23,47 @@ class LevelsScreen extends StatelessWidget {
             SizedBox(height: layout.itemSpacing),
             const ScreenBackHeader(title: 'مستويات التجار'),
             SizedBox(height: layout.itemSpacing),
-            const MerchantLevelProgressCard(
-              currentTierLabel: MockStoreData.merchantTierLabel,
-              nextTierLabel: MockStoreData.nextMerchantTierLabel,
-              progress: MockStoreData.merchantTierProgress,
-              currentSales: MockStoreData.currentMonthlySales,
-              targetSales: MockStoreData.nextLevelTargetSales,
-              currencyLabel: MockStoreData.currencyLabel,
-            ),
-            SizedBox(height: layout.sectionSpacing),
-            Text(
-              'جميع المستويات والمزايا',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            SizedBox(height: layout.smallSpacing),
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.only(bottom: 20),
-                itemCount: MockStoreData.merchantLevels.length,
-                separatorBuilder: (_, __) =>
-                    SizedBox(height: layout.itemSpacing),
-                itemBuilder: (context, index) {
-                  final level = MockStoreData.merchantLevels[index];
-                  return MerchantLevelTierCard(
-                    level: level,
-                    currentLevelNumber:
-                        MockStoreData.currentMerchantLevelNumber,
-                  );
-                },
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const MerchantLevelProgressCard(
+                          currentTierLabel: MockStoreData.merchantTierLabel,
+                          nextTierLabel: MockStoreData.nextMerchantTierLabel,
+                          progress: MockStoreData.merchantTierProgress,
+                          currentSales: MockStoreData.currentMonthlySales,
+                          targetSales: MockStoreData.nextLevelTargetSales,
+                          currencyLabel: MockStoreData.currencyLabel,
+                        ),
+                        SizedBox(height: layout.sectionSpacing),
+                        Text(
+                          'جميع المستويات والمزايا',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        SizedBox(height: layout.smallSpacing),
+                      ],
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: EdgeInsets.only(bottom: layout.listBottomPadding),
+                    sliver: SliverList.separated(
+                      itemCount: MockStoreData.merchantLevels.length,
+                      separatorBuilder: (_, __) =>
+                          SizedBox(height: layout.itemSpacing),
+                      itemBuilder: (context, index) {
+                        final level = MockStoreData.merchantLevels[index];
+                        return MerchantLevelTierCard(
+                          level: level,
+                          currentLevelNumber:
+                              MockStoreData.currentMerchantLevelNumber,
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

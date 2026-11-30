@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 
-/// Horizontal scrollable category filter chips for the product catalog.
+/// Horizontal scrollable category filter chips for the product catalog with smooth transitions.
 class CategoryFilterBar extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
@@ -23,23 +23,26 @@ class CategoryFilterBar extends StatelessWidget {
     final inactiveBackground =
         isDark ? AppColors.darkElevatedSurface : AppColors.lightElevatedSurface;
 
+    final layout = ResponsiveLayout.of(context);
+
     return SizedBox(
-      height: ResponsiveLayout.of(context).filterBarHeight,
+      height: layout.filterBarHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
-        separatorBuilder: (_, __) =>
-            const SizedBox(width: AppDimensions.smallSpacing),
+        separatorBuilder: (_, __) => SizedBox(width: layout.smallSpacing),
         itemBuilder: (context, index) {
           final category = categories[index];
           final isSelected = selectedCategory == category;
 
-          return InkWell(
+          return InteractiveScaleBounce(
             onTap: () => onCategorySelected(category),
-            borderRadius: BorderRadius.circular(AppDimensions.chipRadius),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
+            pressedScale: 0.95,
+            child: AnimatedContainer(
+              duration: AppAnimations.fast,
+              curve: AppAnimations.defaultCurve,
+              padding: EdgeInsets.symmetric(
+                horizontal: layout.scaleWidth(16, minFactor: 0.88, maxFactor: 1.2),
                 vertical: 6,
               ),
               decoration: BoxDecoration(
@@ -49,12 +52,18 @@ class CategoryFilterBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppDimensions.chipRadius),
               ),
               child: Center(
-                child: Text(
-                  category,
+                child: AnimatedDefaultTextStyle(
+                  duration: AppAnimations.fast,
+                  curve: AppAnimations.defaultCurve,
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? AppColors.pureWhite : null,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                    color: isSelected ? AppColors.pureWhite : Theme.of(context).textTheme.bodyMedium?.color,
+                  ),
+                  child: Text(
+                    category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),

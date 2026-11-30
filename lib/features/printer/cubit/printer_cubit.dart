@@ -1,18 +1,28 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+﻿import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/storage/app_local_storage.dart';
 import '../models/printer_device_model.dart';
 import '../models/receipt_print_data.dart';
 import '../services/bluetooth_printer_service.dart';
 import 'printer_state.dart';
 
 /// Coordinates Bluetooth permissions, paired printer selection, connection,
-/// and ESC/POS receipt printing without blocking the UI.
+/// ESC/POS receipt printing, and local printer persistence without blocking the UI.
 class PrinterCubit extends Cubit<PrinterState> {
   final BluetoothPrinterService _printerService;
+  final AppLocalStorage? _storage;
 
-  PrinterCubit({BluetoothPrinterService? printerService})
-      : _printerService = printerService ?? const BluetoothPrinterService(),
-        super(const PrinterState());
+  PrinterCubit({
+    BluetoothPrinterService? printerService,
+    AppLocalStorage? storage,
+  })  : _printerService = printerService ?? const BluetoothPrinterService(),
+        _storage = storage,
+        super(
+          PrinterState(
+            lastPrinterMacAddress: storage?.getLastPrinterMac(),
+            lastPrinterName: storage?.getLastPrinterName(),
+          ),
+        );
 
   Future<void> loadPairedPrinters() async {
     emit(
@@ -24,8 +34,11 @@ class PrinterCubit extends Cubit<PrinterState> {
     );
 
     try {
-      final preferredMac =
-          state.lastPrinterMacAddress ?? state.connectedPrinter?.macAddress;
+      final preferredMac = state.lastPrinterMacAddress ??
+          state.connectedPrinter?.macAddress ??
+          _storage?.getLastPrinterMac();
+      final savedName = state.lastPrinterName ?? _storage?.getLastPrinterName();
+
       final devices = await _printerService.getPairedDevices(
         preferredMacAddress: preferredMac,
       );
@@ -35,6 +48,8 @@ class PrinterCubit extends Cubit<PrinterState> {
           status:
               state.isConnected ? PrinterStatus.connected : PrinterStatus.idle,
           pairedDevices: devices,
+          lastPrinterMacAddress: preferredMac,
+          lastPrinterName: savedName,
           statusMessage: devices.isEmpty
               ? 'لا توجد أجهزة بلوتوث مقترنة على الهاتف.'
               : null,
@@ -72,12 +87,22 @@ class PrinterCubit extends Cubit<PrinterState> {
     try {
       await _printerService.connect(device);
       if (isClosed) return;
+
+      // Persist the successfully connected printer
+      try {
+        await _storage?.saveLastPrinter(
+          macAddress: device.macAddress,
+          name: device.name,
+        );
+      } catch (_) {}
+
       emit(
         state.copyWith(
           status: PrinterStatus.connected,
           isConnected: true,
           connectedPrinter: device,
           lastPrinterMacAddress: device.macAddress,
+          lastPrinterName: device.name,
           statusMessage: 'تم الاتصال بالطابعة: ${device.name}',
           clearError: true,
         ),
@@ -103,6 +128,30 @@ class PrinterCubit extends Cubit<PrinterState> {
         ),
       );
     }
+  }
+
+  Future<void> connectToLastPrinter() async {
+    final mac = state.lastPrinterMacAddress ?? _storage?.getLastPrinterMac();
+    final name = state.lastPrinterName ?? _storage?.getLastPrinterName();
+
+    if (mac == null || mac.trim().isEmpty) {
+      emit(
+        state.copyWith(
+          status: PrinterStatus.error,
+          errorMessage: 'لا توجد طابعة محفوظة للاتصال السريع بها.',
+        ),
+      );
+      return;
+    }
+
+    final targetDevice = PrinterDeviceModel(
+      macAddress: mac.trim(),
+      name: (name != null && name.trim().isNotEmpty)
+          ? name.trim()
+          : 'طابعة محفوظة',
+    );
+
+    await connectToPrinter(targetDevice);
   }
 
   Future<void> disconnectPrinter() async {

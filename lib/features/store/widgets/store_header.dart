@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/responsive_layout.dart';
+import '../../../core/widgets/app_brand_logo.dart';
 
 /// Top store navigation header with brand badge and quick action buttons.
 class StoreHeader extends StatelessWidget {
@@ -28,28 +29,11 @@ class StoreHeader extends StatelessWidget {
         Expanded(
           child: Row(
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  gradient: const LinearGradient(
-                    colors: [
-                      AppColors.primaryViolet,
-                      AppColors.emeraldMint,
-                    ],
-                  ),
-                ),
-                child: const Center(
-                  child: Text(
-                    'Y',
-                    style: TextStyle(
-                      color: AppColors.pureWhite,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
+              const AppBrandLogo(
+                size: 34,
+                fontSize: 18,
+                borderRadius: 10,
+                showGlow: false,
               ),
               SizedBox(width: spacing),
               Flexible(

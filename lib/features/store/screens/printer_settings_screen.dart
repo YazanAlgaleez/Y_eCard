@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -95,6 +95,8 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                     final isPrinting =
                         printerState.status == PrinterStatus.printing;
                     final devices = printerState.pairedDevices;
+                    final showQuickConnect =
+                        !isConnected && printerState.hasSavedPrinter;
 
                     return SingleChildScrollView(
                       padding: EdgeInsets.only(bottom: layout.listBottomPadding),
@@ -149,7 +151,34 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   )
-                                else
+                                else ...[
+                                  if (showQuickConnect) ...[
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.emeraldMint,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      onPressed: printerState.isBusy
+                                          ? null
+                                          : cubit.connectToLastPrinter,
+                                      icon: printerState.isConnecting
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : const Icon(Icons.flash_on_rounded),
+                                      label: Text(
+                                        'اتصال سريع بـ ${printerState.lastPrinterName!}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    SizedBox(height: layout.smallSpacing),
+                                  ],
                                   ElevatedButton(
                                     onPressed: printerState.isBusy
                                         ? null
@@ -162,6 +191,7 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
+                                ],
                               ],
                             ),
                           ),
@@ -195,10 +225,10 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                                   bottom: layout.smallSpacing,
                                 ),
                                 child: AppSurfaceCard(
-                                  padding: EdgeInsets.all(layout.cardPadding),
-                                  isSelected: printerState
-                                          .connectedPrinter?.macAddress ==
-                                      device.macAddress,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: layout.cardPadding,
+                                    vertical: 12,
+                                  ),
                                   child: Row(
                                     children: [
                                       Expanded(

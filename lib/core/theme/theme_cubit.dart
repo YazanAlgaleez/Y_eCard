@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Manages the active light or dark [ThemeMode] across the application.
+import '../storage/app_local_storage.dart';
+
+/// Manages the active [ThemeMode] across the application and persists it locally.
 class ThemeCubit extends Cubit<ThemeMode> {
-  ThemeCubit() : super(ThemeMode.light);
+  final AppLocalStorage? _storage;
+
+  ThemeCubit({AppLocalStorage? storage, ThemeMode? initialMode})
+      : _storage = storage,
+        super(initialMode ?? storage?.getThemeMode() ?? ThemeMode.light);
 
   void toggleTheme() {
-    emit(state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
+    final nextMode = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    setTheme(nextMode);
+  }
+
+  void setTheme(ThemeMode mode) {
+    emit(mode);
+    _storage?.saveThemeMode(mode);
   }
 }

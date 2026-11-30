@@ -1,0 +1,28 @@
+﻿<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Centered emblem background plate -->
+    <path
+        android:pathData="M30,24 L78,24 A14,14 0 0 1 92,38 L92,70 A14,14 0 0 1 78,84 L30,84 A14,14 0 0 1 16,70 L16,38 A14,14 0 0 1 30,24 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="16"
+                android:startY="24"
+                android:endX="92"
+                android:endY="84"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#7C3AED" />
+                <item android:offset="1.0" android:color="#10B981" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bold letter 'Y' -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40.5,37.5 L47.5,37.5 L54,49.2 L60.5,37.5 L67.5,37.5 L57.8,53.8 L57.8,70.5 L50.2,70.5 L50.2,53.8 Z" />
+</vector>

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/storage/app_local_storage.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
@@ -8,6 +9,7 @@ import '../../../core/widgets/responsive_page_container.dart';
 import '../../printer/cubit/printer_cubit.dart';
 import '../../printer/cubit/printer_state.dart';
 import '../data/mock_store_data.dart';
+import '../models/order_model.dart';
 import '../models/product_model.dart';
 import '../widgets/app_surface_card.dart';
 import '../widgets/delivery_type_selector.dart';
@@ -53,6 +55,37 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final selectedPackage = MockStoreData.packageOptions[_selectedPackageIndex];
     final totalPrice = selectedPackage.price * _selectedQuantity;
     final enteredPlayerId = _playerIdController.text.trim();
+    final effectivePlayerId = enteredPlayerId.isEmpty
+        ? MockStoreData.fallbackPlayerId
+        : enteredPlayerId;
+    final generatedOrderNum =
+        'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+    final now = DateTime.now();
+    final timeStr =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+    final order = OrderModel(
+      orderNumber: generatedOrderNum,
+      title: '${widget.product.title} - ${selectedPackage.label}',
+      subtitle: _isDirectIdDelivery
+          ? 'معرف: $effectivePlayerId'
+          : 'كود رقمي',
+      amount: totalPrice,
+      currency: MockStoreData.currencyLabel,
+      timestamp: timeStr,
+      isDirectId: _isDirectIdDelivery,
+      referenceLabel: _isDirectIdDelivery ? 'معرف اللاعب' : 'رمز الكود',
+      referenceValue:
+          _isDirectIdDelivery ? effectivePlayerId : MockStoreData.sampleVoucherCode,
+      voucherCode:
+          _isDirectIdDelivery ? null : MockStoreData.sampleVoucherCode,
+      quantity: _selectedQuantity,
+      isPrintable: true,
+    );
+
+    final storage =
+        RepositoryProvider.of<AppLocalStorage?>(context, listen: false);
+    storage?.addOrder(order);
 
     Navigator.push(
       context,
@@ -60,9 +93,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         page: ReceiptScreen(
           productTitle: '${widget.product.title} - ${selectedPackage.label}',
           isDirectIdDelivery: _isDirectIdDelivery,
-          playerId: enteredPlayerId.isEmpty
-              ? MockStoreData.fallbackPlayerId
-              : enteredPlayerId,
+          playerId: effectivePlayerId,
           voucherCode:
               _isDirectIdDelivery ? null : MockStoreData.sampleVoucherCode,
           quantity: _selectedQuantity,

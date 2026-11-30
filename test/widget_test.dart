@@ -1,3 +1,4 @@
+﻿import 'package:y_ecard/features/store/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,7 @@ Widget _buildTestApp() {
       BlocProvider(create: (_) => ThemeCubit()),
       BlocProvider(create: (_) => PrinterCubit()),
     ],
-    child: const TopUpStoreApp(),
+    child: const TopUpStoreApp(home: HomeScreen()),
   );
 }
 

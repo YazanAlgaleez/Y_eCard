@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 
 import '../models/printer_device_model.dart';
 
@@ -19,6 +19,7 @@ class PrinterState {
   final bool isConnected;
   final PrinterDeviceModel? connectedPrinter;
   final String? lastPrinterMacAddress;
+  final String? lastPrinterName;
   final List<PrinterDeviceModel> pairedDevices;
   final String? errorMessage;
   final String? statusMessage;
@@ -28,12 +29,19 @@ class PrinterState {
     this.isConnected = false,
     this.connectedPrinter,
     this.lastPrinterMacAddress,
+    this.lastPrinterName,
     this.pairedDevices = const <PrinterDeviceModel>[],
     this.errorMessage,
     this.statusMessage,
   });
 
   String? get printerName => connectedPrinter?.name;
+
+  bool get hasSavedPrinter =>
+      lastPrinterMacAddress != null &&
+      lastPrinterMacAddress!.trim().isNotEmpty &&
+      lastPrinterName != null &&
+      lastPrinterName!.trim().isNotEmpty;
 
   bool get isScanning => status == PrinterStatus.loadingDevices;
   bool get isConnecting => status == PrinterStatus.connecting;
@@ -45,6 +53,7 @@ class PrinterState {
     bool? isConnected,
     PrinterDeviceModel? connectedPrinter,
     String? lastPrinterMacAddress,
+    String? lastPrinterName,
     List<PrinterDeviceModel>? pairedDevices,
     String? errorMessage,
     String? statusMessage,
@@ -60,6 +69,7 @@ class PrinterState {
           : (connectedPrinter ?? this.connectedPrinter),
       lastPrinterMacAddress:
           lastPrinterMacAddress ?? this.lastPrinterMacAddress,
+      lastPrinterName: lastPrinterName ?? this.lastPrinterName,
       pairedDevices: pairedDevices ?? this.pairedDevices,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       statusMessage:
@@ -75,6 +85,7 @@ class PrinterState {
         other.isConnected == isConnected &&
         other.connectedPrinter == connectedPrinter &&
         other.lastPrinterMacAddress == lastPrinterMacAddress &&
+        other.lastPrinterName == lastPrinterName &&
         listEquals(other.pairedDevices, pairedDevices) &&
         other.errorMessage == errorMessage &&
         other.statusMessage == statusMessage;
@@ -86,6 +97,7 @@ class PrinterState {
         isConnected,
         connectedPrinter,
         lastPrinterMacAddress,
+        lastPrinterName,
         Object.hashAll(pairedDevices),
         errorMessage,
         statusMessage,

@@ -8,6 +8,7 @@ class UserModel {
   final double balance;
   final double totalWithdrawn;
   final String tier;
+  final bool isAdmin;
   final DateTime? createdAt;
 
   const UserModel({
@@ -17,6 +18,7 @@ class UserModel {
     this.balance = 0.0,
     this.totalWithdrawn = 0.0,
     this.tier = 'برونزي',
+    this.isAdmin = false,
     this.createdAt,
   });
 
@@ -38,6 +40,7 @@ class UserModel {
       balance: (map['balance'] as num?)?.toDouble() ?? 0.0,
       totalWithdrawn: (map['totalWithdrawn'] as num?)?.toDouble() ?? 0.0,
       tier: (rawTier != null && rawTier.isNotEmpty) ? rawTier : 'برونزي',
+      isAdmin: (map['isAdmin'] as bool?) ?? false,
       createdAt: parsedCreatedAt,
     );
   }
@@ -50,6 +53,7 @@ class UserModel {
       'balance': balance,
       'totalWithdrawn': totalWithdrawn,
       'tier': tier,
+      'isAdmin': isAdmin,
       'createdAt': includeServerTimestamp
           ? FieldValue.serverTimestamp()
           : (createdAt != null ? Timestamp.fromDate(createdAt!) : null),
@@ -63,6 +67,7 @@ class UserModel {
     double? balance,
     double? totalWithdrawn,
     String? tier,
+    bool? isAdmin,
     DateTime? createdAt,
   }) {
     return UserModel(
@@ -72,6 +77,7 @@ class UserModel {
       balance: balance ?? this.balance,
       totalWithdrawn: totalWithdrawn ?? this.totalWithdrawn,
       tier: tier ?? this.tier,
+      isAdmin: isAdmin ?? this.isAdmin,
       createdAt: createdAt ?? this.createdAt,
     );
   }

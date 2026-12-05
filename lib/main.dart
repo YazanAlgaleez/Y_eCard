@@ -139,6 +139,7 @@ class TopUpStoreApp extends StatelessWidget {
             context.read<UserProfileCubit>().watchUser(state.user.uid);
           } else if (state is AuthUnauthenticated) {
             context.read<UserProfileCubit>().clear();
+            
           }
         },
         child: app,

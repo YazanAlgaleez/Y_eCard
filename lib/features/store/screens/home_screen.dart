@@ -8,8 +8,11 @@ import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/responsive_page_container.dart';
 import '../../../core/widgets/skeleton_card.dart';
+import '../../admin/presentation/screens/admin_users_screen.dart';
 import '../../auth/logic/cubit/user_profile_cubit.dart';
 import '../../auth/logic/cubit/user_profile_state.dart';
+import '../../chat/presentation/screens/admin_chats_screen.dart';
+import '../../chat/presentation/screens/chat_screen.dart';
 import '../../printer/cubit/printer_cubit.dart';
 import '../../printer/cubit/printer_state.dart';
 import '../data/mock_store_data.dart';
@@ -100,6 +103,40 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openSupportChat() {
+    final profileState = context.read<UserProfileCubit>().state;
+    if (profileState is! UserProfileLoaded) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr(
+                'يرجى تسجيل الدخول لمراسلة الإدارة',
+                'Please sign in to message support',
+              ),
+            ),
+          ),
+        );
+      return;
+    }
+
+    final user = profileState.user;
+    Navigator.push(
+      context,
+      SmoothPageRoute(
+        page: user.isAdmin
+            ? AdminChatsScreen(adminUser: user)
+            : ChatScreen(
+                chatUserId: user.uid,
+                chatUserName: user.name,
+                chatUserEmail: user.email,
+                currentUser: user,
+              ),
+      ),
+    );
+  }
+
   void _openProductDetails(ProductModel product) {
     Navigator.push(
       context,
@@ -164,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: layout.itemSpacing),
                     StoreHeader(
                       isDarkMode: isDarkMode,
-                      onSupportPressed: () {},
+                      onSupportPressed: _openSupportChat,
                       onToggleThemePressed: () =>
                           context.read<ThemeCubit>().toggleTheme(),
                       onAccountPressed: _openAccountSettings,
@@ -186,6 +223,42 @@ class _HomeScreenState extends State<HomeScreen> {
                           Expanded(child: quickActionButtons[1]),
                         ],
                       ),
+                    BlocBuilder<UserProfileCubit, UserProfileState>(
+                      builder: (context, profileState) {
+                        if (profileState is! UserProfileLoaded ||
+                            !profileState.user.isAdmin) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: EdgeInsets.only(top: layout.smallSpacing),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  SmoothPageRoute(
+                                    page: AdminUsersScreen(
+                                      adminUser: profileState.user,
+                                    ),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.admin_panel_settings_rounded,
+                                size: 18,
+                              ),
+                              label: Text(
+                                context.tr(
+                                  'إدارة المستخدمين وتحويل الرصيد',
+                                  'User Management & Transfers',
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                     SizedBox(height: layout.itemSpacing),
                     ShimmerSweepEffect(
                       duration: const Duration(milliseconds: 2600),

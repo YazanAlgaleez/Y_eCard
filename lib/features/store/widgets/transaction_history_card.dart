@@ -150,7 +150,7 @@ class TransactionHistoryCard extends StatelessWidget {
                             ),
                           const SizedBox(width: 4),
                           Text(
-                            'إعادة طباعة',
+                            context.tr('إعادة طباعة', 'Reprint'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,

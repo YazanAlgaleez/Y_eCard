@@ -147,9 +147,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       isPrintable: true,
     );
 
-    final storage =
-        RepositoryProvider.of<AppLocalStorage?>(context, listen: false);
-    storage?.addOrder(order);
+      final storage =
+          RepositoryProvider.of<AppLocalStorage?>(context, listen: false);
+      storage?.addOrder(order);
+      await context.read<UserProfileCubit>().saveUserOrder(order);
+      if (!mounted) return;
 
     Navigator.push(
       context,
@@ -230,6 +232,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     _ProductWalletBanner(
                       product: widget.product,
                       balanceLabel: formattedBalance,
+                      tierLabel: StoreLocalization.levelTitle(
+                        context,
+                        levelStatus.currentLevel.levelNumber,
+                        levelStatus.currentLevel.title,
+                      ),
                     ),
                     SizedBox(height: layout.itemSpacing),
                     if (widget.product.supportsDirectId &&
@@ -284,11 +291,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         child: Text(
                           levelStatus.discountRate > 0
                               ? context.tr(
-                                  'السعر الإجمالي (${levelStatus.currentLevel.discountLabel})',
-                                  'Total Price (${levelStatus.currentLevel.discountLabel})',
+                                  'السعر الإجمالي (${StoreLocalization.levelTitle(context, levelStatus.currentLevel.levelNumber, levelStatus.currentLevel.title)} • ${StoreLocalization.levelDiscount(context, levelStatus.currentLevel.levelNumber, levelStatus.currentLevel.discountLabel)})',
+                                  'Total Price (${StoreLocalization.levelTitle(context, levelStatus.currentLevel.levelNumber, levelStatus.currentLevel.title)} • ${StoreLocalization.levelDiscount(context, levelStatus.currentLevel.levelNumber, levelStatus.currentLevel.discountLabel)})',
                                 )
-                              : context.tr('السعر الإجمالي', 'Total Price'),
-                          maxLines: 1,
+                              : context.tr(
+                                  'السعر الإجمالي (${StoreLocalization.levelTitle(context, levelStatus.currentLevel.levelNumber, levelStatus.currentLevel.title)})',
+                                  'Total Price (${StoreLocalization.levelTitle(context, levelStatus.currentLevel.levelNumber, levelStatus.currentLevel.title)})',
+                                ),
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
@@ -347,10 +357,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 class _ProductWalletBanner extends StatelessWidget {
   final ProductModel product;
   final String balanceLabel;
+  final String tierLabel;
 
   const _ProductWalletBanner({
     required this.product,
     required this.balanceLabel,
+    required this.tierLabel,
   });
 
   @override
@@ -410,11 +422,11 @@ class _ProductWalletBanner extends StatelessWidget {
                 color: AppColors.primaryViolet.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppDimensions.badgeRadius),
               ),
-              child: const Text(
-                MockStoreData.merchantTierLabel,
+              child: Text(
+                tierLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primaryViolet,

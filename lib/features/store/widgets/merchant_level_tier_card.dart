@@ -4,6 +4,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../models/merchant_level_model.dart';
+import '../utils/store_localization.dart';
 import 'app_surface_card.dart';
 
 /// Displays an individual merchant tier with qualification threshold and benefits.
@@ -50,7 +51,11 @@ class MerchantLevelTierCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      level.title,
+                      StoreLocalization.levelTitle(
+                        context,
+                        level.levelNumber,
+                        level.title,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium,
@@ -70,7 +75,11 @@ class MerchantLevelTierCard extends StatelessWidget {
                 child: _TierStatusBadge(
                   isCurrentLevel: isCurrentLevel,
                   isUnlocked: isUnlocked,
-                  discountLabel: level.discountLabel,
+                  discountLabel: StoreLocalization.levelDiscount(
+                    context,
+                    level.levelNumber,
+                    level.discountLabel,
+                  ),
                 ),
               ),
             ],

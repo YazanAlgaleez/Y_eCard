@@ -33,36 +33,36 @@ abstract final class MerchantLevelHelper {
     final safeWithdrawals = totalWithdrawn < 0 ? 0.0 : totalWithdrawn;
     const levels = MockStoreData.merchantLevels;
 
-    if (safeWithdrawals >= 5000.0) {
+    if (safeWithdrawals >= 1000.0) {
       return MerchantLevelStatus(
         currentLevel: levels[3],
         nextLevel: null,
         discountRate: 0.08,
         progress: 1.0,
         currentWithdrawals: safeWithdrawals,
-        nextTargetWithdrawals: 5000.0,
-      );
-    }
-
-    if (safeWithdrawals >= 2000.0) {
-      return MerchantLevelStatus(
-        currentLevel: levels[2],
-        nextLevel: levels[3],
-        discountRate: 0.05,
-        progress: ((safeWithdrawals - 2000.0) / 3000.0).clamp(0.0, 1.0),
-        currentWithdrawals: safeWithdrawals,
-        nextTargetWithdrawals: 5000.0,
+        nextTargetWithdrawals: 1000.0,
       );
     }
 
     if (safeWithdrawals >= 500.0) {
       return MerchantLevelStatus(
+        currentLevel: levels[2],
+        nextLevel: levels[3],
+        discountRate: 0.05,
+        progress: ((safeWithdrawals - 500.0) / 500.0).clamp(0.0, 1.0),
+        currentWithdrawals: safeWithdrawals,
+        nextTargetWithdrawals: 1000.0,
+      );
+    }
+
+    if (safeWithdrawals >= 100.0) {
+      return MerchantLevelStatus(
         currentLevel: levels[1],
         nextLevel: levels[2],
         discountRate: 0.03,
-        progress: ((safeWithdrawals - 500.0) / 1500.0).clamp(0.0, 1.0),
+        progress: ((safeWithdrawals - 100.0) / 400.0).clamp(0.0, 1.0),
         currentWithdrawals: safeWithdrawals,
-        nextTargetWithdrawals: 2000.0,
+        nextTargetWithdrawals: 500.0,
       );
     }
 
@@ -70,9 +70,9 @@ abstract final class MerchantLevelHelper {
       currentLevel: levels[0],
       nextLevel: levels[1],
       discountRate: 0.0,
-      progress: (safeWithdrawals / 500.0).clamp(0.0, 1.0),
+      progress: (safeWithdrawals / 100.0).clamp(0.0, 1.0),
       currentWithdrawals: safeWithdrawals,
-      nextTargetWithdrawals: 500.0,
+      nextTargetWithdrawals: 100.0,
     );
   }
 }

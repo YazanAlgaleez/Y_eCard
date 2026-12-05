@@ -67,4 +67,36 @@ abstract final class StoreLocalization {
     if (context.isArabic) return value;
     return _regionsEn[value] ?? value;
   }
+
+  static String levelTitle(BuildContext context, int levelNumber, String arTitle) {
+    if (context.isArabic) return arTitle;
+    switch (levelNumber) {
+      case 1:
+        return 'Starter Merchant - Level 1';
+      case 2:
+        return 'Wholesale - Level 2';
+      case 3:
+        return 'Authorized Agent - Level 3';
+      case 4:
+        return 'Strategic Partner - Level 4';
+      default:
+        return arTitle;
+    }
+  }
+
+  static String levelDiscount(BuildContext context, int levelNumber, String arLabel) {
+    if (context.isArabic) return arLabel;
+    switch (levelNumber) {
+      case 1:
+        return 'Base Discount';
+      case 2:
+        return 'Extra 3% Off';
+      case 3:
+        return 'Extra 5% Off';
+      case 4:
+        return '8% VIP Off';
+      default:
+        return arLabel;
+    }
+  }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../store/models/order_model.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/user_repository.dart';
 import 'user_profile_state.dart';
@@ -65,6 +66,27 @@ class UserProfileCubit extends Cubit<UserProfileState> {
         ),
       );
     }
+  }
+
+  /// Saves a purchased order under the active user's Firestore orders subcollection.
+  Future<void> saveUserOrder(OrderModel order) async {
+    final uid = _activeUid;
+    if (uid == null) return;
+    await _userRepository.saveUserOrder(uid, order);
+  }
+
+  /// Updates the active user's display name.
+  Future<void> updateName(String newName) async {
+    final uid = _activeUid;
+    if (uid == null) return;
+    await _userRepository.updateUserName(uid, newName);
+  }
+
+  /// Deletes the active user's Firestore profile document.
+  Future<void> deleteAccountDocument() async {
+    final uid = _activeUid;
+    if (uid == null) return;
+    await _userRepository.deleteUserDocument(uid);
   }
 
   /// Stops watching and resets the profile state to empty.

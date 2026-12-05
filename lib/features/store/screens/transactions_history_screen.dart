@@ -106,7 +106,7 @@ class TransactionsHistoryScreen extends StatelessWidget {
                                 ..showSnackBar(
                                   SnackBar(
                                     width: layout.floatingSnackBarWidth,
-                                    content: const Text(
+                                    content: Text(
                                       context.tr(
               'يرجى توصيل الطابعة الحرارية من الإعدادات أولاً',
               'Please connect the thermal printer from settings first',

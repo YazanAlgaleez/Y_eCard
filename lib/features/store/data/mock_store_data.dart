@@ -22,7 +22,7 @@ abstract final class MockStoreData {
       levelNumber: 1,
       title: 'تاجر مبتدئ - مستوى 1',
       discountLabel: 'خصم أساسي',
-      monthlyTargetLabel: '0 - 500 د.أ شهرياً',
+      monthlyTargetLabel: '0 - 100 د.أ شهرياً',
       icon: Icons.storefront_rounded,
       accentColor: AppColors.accentBlue,
       benefits: [
@@ -35,7 +35,7 @@ abstract final class MockStoreData {
       levelNumber: 2,
       title: 'جملة - مستوى 2',
       discountLabel: 'خصم 3% إضافي',
-      monthlyTargetLabel: '500 - 2,000 د.أ شهرياً',
+      monthlyTargetLabel: '100 - 500 د.أ شهرياً',
       icon: Icons.workspace_premium_rounded,
       accentColor: AppColors.primaryViolet,
       benefits: [
@@ -48,7 +48,7 @@ abstract final class MockStoreData {
       levelNumber: 3,
       title: 'وكيل معتمد - مستوى 3',
       discountLabel: 'خصم 5% إضافي',
-      monthlyTargetLabel: '2,000 - 5,000 د.أ شهرياً',
+      monthlyTargetLabel: '500 - 1,000 د.أ شهرياً',
       icon: Icons.verified_rounded,
       accentColor: AppColors.emeraldMint,
       benefits: [
@@ -61,7 +61,7 @@ abstract final class MockStoreData {
       levelNumber: 4,
       title: 'شريك استراتيجي - مستوى 4',
       discountLabel: 'خصم 8% VIP',
-      monthlyTargetLabel: 'أكثر من 5,000 د.أ شهرياً',
+      monthlyTargetLabel: 'أكثر من 1,000 د.أ شهرياً',
       icon: Icons.diamond_rounded,
       accentColor: AppColors.accentAmber,
       benefits: [

@@ -1,4 +1,6 @@
 ﻿import 'package:flutter/material.dart';
+
+import '../../../core/localization/app_strings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -51,7 +53,9 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
           child: Column(
             children: [
               SizedBox(height: layout.itemSpacing),
-              const ScreenBackHeader(title: 'إعدادات الطابعة'),
+              ScreenBackHeader(
+              title: context.tr('إعدادات الطابعة', 'Printer Settings'),
+            ),
               SizedBox(height: layout.itemSpacing),
               Expanded(
                 child: BlocConsumer<PrinterCubit, PrinterState>(
@@ -172,7 +176,10 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                                             )
                                           : const Icon(Icons.flash_on_rounded),
                                       label: Text(
-                                        'اتصال سريع بـ ${printerState.lastPrinterName!}',
+                                        context.tr(
+                                  'اتصال سريع بـ ${printerState.lastPrinterName!}',
+                                  'Quick connect to ${printerState.lastPrinterName!}',
+                                ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),

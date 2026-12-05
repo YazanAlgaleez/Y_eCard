@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/locale_cubit.dart';
 import '../../../core/theme/theme_cubit.dart';
@@ -12,6 +14,8 @@ import '../../auth/logic/cubit/user_profile_cubit.dart';
 import '../../auth/logic/cubit/user_profile_state.dart';
 import '../../auth/presentation/screens/login_screen.dart';
 import '../data/mock_store_data.dart';
+import '../utils/merchant_level_helper.dart';
+import '../utils/store_localization.dart';
 import '../widgets/app_surface_card.dart';
 import '../widgets/screen_back_header.dart';
 import 'levels_screen.dart';
@@ -50,6 +54,102 @@ class AccountSettingsScreen extends StatelessWidget {
       SmoothPageRoute<void>(page: const LoginScreen()),
       (route) => false,
     );
+  }
+
+  Future<void> _showEditNameDialog(
+    BuildContext context,
+    String currentName,
+  ) async {
+    final controller = TextEditingController(text: currentName);
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('تغيير الاسم', 'Change Name')),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            labelText: context.tr('الاسم الجديد', 'New Name'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(context.tr('إلغاء', 'Cancel')),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final trimmed = controller.text.trim();
+              if (trimmed.length >= 2) {
+                Navigator.of(dialogContext).pop(trimmed);
+              }
+            },
+            child: Text(context.tr('حفظ', 'Save')),
+          ),
+        ],
+      ),
+    );
+    if (newName == null || !context.mounted) return;
+    await context.read<UserProfileCubit>().updateName(newName);
+    await FirebaseAuth.instance.currentUser?.updateDisplayName(newName);
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          context.tr('تأكيد إلغاء الحساب', 'Confirm Account Deletion'),
+        ),
+        content: Text(
+          context.tr(
+            'هل أنت متأكد من حذف حسابك نهائياً؟ لا يمكن التراجع عن هذا الإجراء.',
+            'Are you sure you want to permanently delete your account? This cannot be undone.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(context.tr('إلغاء', 'Cancel')),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accentRed,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(context.tr('حذف الحساب', 'Delete Account')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await context.read<UserProfileCubit>().deleteAccountDocument();
+      await FirebaseAuth.instance.currentUser?.delete();
+      if (!context.mounted) return;
+      await context.read<AuthCubit>().signOut();
+      if (!context.mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        SmoothPageRoute<void>(page: const LoginScreen()),
+        (route) => false,
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.accentRed,
+            content: Text(
+              context.tr(
+                'تعذر حذف الحساب، يرجى إعادة تسجيل الدخول والمحاولة مرة أخرى',
+                'Could not delete account, please sign in again and retry',
+              ),
+            ),
+          ),
+        );
+    }
   }
 
   @override
@@ -137,6 +237,13 @@ class AccountSettingsScreen extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                trailing: IconButton(
+                                  tooltip:
+                                      context.tr('تعديل الاسم', 'Edit Name'),
+                                  icon: const Icon(Icons.edit_rounded, size: 18),
+                                  onPressed: () =>
+                                      _showEditNameDialog(context, user.name),
+                                ),
                               ),
                               const Divider(height: 1),
                               ListTile(
@@ -150,6 +257,13 @@ class AccountSettingsScreen extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                trailing: IconButton(
+                                  tooltip:
+                                      context.tr('تعديل الاسم', 'Edit Name'),
+                                  icon: const Icon(Icons.edit_rounded, size: 18),
+                                  onPressed: () =>
+                                      _showEditNameDialog(context, user.name),
+                                ),
                               ),
                               const Divider(height: 1),
                               ListTile(
@@ -162,6 +276,13 @@ class AccountSettingsScreen extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                trailing: IconButton(
+                                  tooltip:
+                                      context.tr('تعديل الاسم', 'Edit Name'),
+                                  icon: const Icon(Icons.edit_rounded, size: 18),
+                                  onPressed: () =>
+                                      _showEditNameDialog(context, user.name),
+                                ),
                               ),
                               const Divider(height: 1),
                               ListTile(
@@ -173,6 +294,13 @@ class AccountSettingsScreen extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                trailing: IconButton(
+                                  tooltip:
+                                      context.tr('تعديل الاسم', 'Edit Name'),
+                                  icon: const Icon(Icons.edit_rounded, size: 18),
+                                  onPressed: () =>
+                                      _showEditNameDialog(context, user.name),
+                                ),
                               ),
                               const Divider(height: 1),
                               ListTile(
@@ -181,7 +309,17 @@ class AccountSettingsScreen extends StatelessWidget {
                                     Icons.workspace_premium_rounded),
                                 title: Text(context.tr('مستوى التاجر', 'Merchant Tier')),
                                 subtitle: Text(
-                                  user.tier,
+                                  StoreLocalization.levelTitle(
+                                    context,
+                                    MerchantLevelHelper.fromWithdrawals(
+                                            user.totalWithdrawn)
+                                        .currentLevel
+                                        .levelNumber,
+                                    MerchantLevelHelper.fromWithdrawals(
+                                            user.totalWithdrawn)
+                                        .currentLevel
+                                        .title,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -311,6 +449,27 @@ class AccountSettingsScreen extends StatelessWidget {
                               icon: const Icon(Icons.logout_rounded),
                               label: Text(
                                 context.tr('تسجيل الخروج', 'Sign Out'),
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.accentRed,
+                                side: const BorderSide(color: AppColors.accentRed),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 14),
+                              ),
+                              onPressed: () => _confirmDeleteAccount(context),
+                              icon: const Icon(Icons.delete_forever_rounded),
+                              label: Text(
+                                context.tr('إلغاء الحساب', 'Delete Account'),
                                 style: const TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),

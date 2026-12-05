@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/responsive_page_container.dart';
+import '../../auth/logic/cubit/user_profile_cubit.dart';
+import '../../auth/logic/cubit/user_profile_state.dart';
 import '../../printer/cubit/printer_cubit.dart';
 import '../../printer/cubit/printer_state.dart';
 import '../data/mock_store_data.dart';
 import '../models/order_model.dart';
 import '../models/product_model.dart';
+import '../utils/merchant_level_helper.dart';
+import '../utils/store_localization.dart';
 import '../widgets/app_surface_card.dart';
 import '../widgets/delivery_type_selector.dart';
 import '../widgets/package_option_grid.dart';
@@ -36,6 +41,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   late String _selectedRegion;
   int _selectedPackageIndex = 2;
   int _selectedQuantity = 1;
+  bool _isSubmitting = false;
   final TextEditingController _playerIdController = TextEditingController();
 
   @override
@@ -51,9 +57,65 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     super.dispose();
   }
 
-  void _confirmPurchase() {
-    final selectedPackage = MockStoreData.packageOptions[_selectedPackageIndex];
-    final totalPrice = selectedPackage.price * _selectedQuantity;
+  MerchantLevelStatus _resolveLevelStatus(UserProfileState profileState) {
+    final totalWithdrawn = profileState is UserProfileLoaded
+        ? profileState.user.totalWithdrawn
+        : 0.0;
+    return MerchantLevelHelper.fromWithdrawals(totalWithdrawn);
+  }
+
+  Future<void> _confirmPurchase() async {
+    if (_isSubmitting) return;
+    _isSubmitting = true;
+    try {
+      final selectedPackage =
+          MockStoreData.packageOptions[_selectedPackageIndex];
+      final profileState = context.read<UserProfileCubit>().state;
+      final levelStatus = _resolveLevelStatus(profileState);
+      final rawTotalPrice = selectedPackage.price * _selectedQuantity;
+      final totalPrice = levelStatus.applyDiscount(rawTotalPrice);
+
+      if (profileState is! UserProfileLoaded) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                context.tr(
+                  'يرجى تسجيل الدخول لإتمام عملية الشراء',
+                  'Please sign in to complete the purchase',
+                ),
+              ),
+            ),
+          );
+        return;
+      }
+
+      final user = profileState.user;
+      if (user.balance < totalPrice) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              backgroundColor: AppColors.accentRed,
+              content: Text(
+                context.tr(
+                  'الرصيد غير كافٍ لإتمام العملية',
+                  'Insufficient balance to complete this purchase',
+                ),
+              ),
+            ),
+          );
+        return;
+      }
+
+      final newLevelStatus =
+          MerchantLevelHelper.fromWithdrawals(user.totalWithdrawn + totalPrice);
+      await context.read<UserProfileCubit>().recordPurchase(
+            amount: totalPrice,
+            newTier: newLevelStatus.currentLevel.title,
+          );
+      if (!mounted) return;
     final enteredPlayerId = _playerIdController.text.trim();
     final effectivePlayerId = enteredPlayerId.isEmpty
         ? MockStoreData.fallbackPlayerId
@@ -68,13 +130,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       orderNumber: generatedOrderNum,
       title: '${widget.product.title} - ${selectedPackage.label}',
       subtitle: _isDirectIdDelivery
-          ? 'معرف: $effectivePlayerId'
-          : 'كود رقمي',
+          ? context.tr('معرف: $effectivePlayerId', 'ID: $effectivePlayerId')
+          : context.tr('كود رقمي', 'Digital Code'),
       amount: totalPrice,
       currency: MockStoreData.currencyLabel,
       timestamp: timeStr,
       isDirectId: _isDirectIdDelivery,
-      referenceLabel: _isDirectIdDelivery ? 'معرف اللاعب' : 'رمز الكود',
+      referenceLabel: _isDirectIdDelivery
+          ? context.tr('معرف اللاعب', 'Player ID')
+          : context.tr('رمز الكود', 'Voucher Code'),
       referenceValue:
           _isDirectIdDelivery ? effectivePlayerId : MockStoreData.sampleVoucherCode,
       voucherCode:
@@ -101,15 +165,39 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ),
       ),
     );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              backgroundColor: AppColors.accentRed,
+              content: Text(
+                context.tr(
+                  'تعذر إتمام عملية الشراء، يرجى المحاولة مرة أخرى',
+                  'Could not complete purchase, please try again',
+                ),
+              ),
+            ),
+          );
+      }
+    } finally {
+      _isSubmitting = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final layout = ResponsiveLayout.of(context);
     final selectedPackage = MockStoreData.packageOptions[_selectedPackageIndex];
-    final totalPrice = selectedPackage.price * _selectedQuantity;
+    final profileState = context.watch<UserProfileCubit>().state;
+    final levelStatus = _resolveLevelStatus(profileState);
+    final rawTotalPrice = selectedPackage.price * _selectedQuantity;
+    final totalPrice = levelStatus.applyDiscount(rawTotalPrice);
+    final currentBalance =
+        profileState is UserProfileLoaded ? profileState.user.balance : 0.0;
     final formattedBalance =
-        '${MockStoreData.walletBalance.toStringAsFixed(2)} ${MockStoreData.currencyLabel}';
+        '${currentBalance.toStringAsFixed(2)} ${MockStoreData.currencyLabel}';
 
     return Scaffold(
       body: ResponsivePageContainer(
@@ -117,13 +205,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           children: [
             SizedBox(height: layout.itemSpacing),
             ScreenBackHeader(
-              title: widget.product.title,
+              title: StoreLocalization.productTitle(context, widget.product.title),
               titleWidget: Hero(
-                tag: 'product_title_${widget.product.title}',
+                tag: UniqueKey(),
                 child: Material(
                   color: Colors.transparent,
                   child: Text(
-                    widget.product.title,
+                    StoreLocalization.productTitle(context, widget.product.title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge,
@@ -194,7 +282,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'السعر الإجمالي',
+                          levelStatus.discountRate > 0
+                              ? context.tr(
+                                  'السعر الإجمالي (${levelStatus.currentLevel.discountLabel})',
+                                  'Total Price (${levelStatus.currentLevel.discountLabel})',
+                                )
+                              : context.tr('السعر الإجمالي', 'Total Price'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyLarge,
@@ -225,8 +318,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             onPressed: _confirmPurchase,
                             child: Text(
                               printerState.isConnected
-                                  ? 'تأكيد الشراء وطباعة الإيصال'
-                                  : 'تأكيد الشراء',
+                                  ? context.tr(
+                                      'تأكيد الشراء وطباعة الإيصال',
+                                      'Confirm & Print Receipt',
+                                    )
+                                  : context.tr(
+                                      'تأكيد الشراء',
+                                      'Confirm Purchase',
+                                    ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -268,7 +367,7 @@ class _ProductWalletBanner extends StatelessWidget {
             child: Row(
               children: [
                 Hero(
-                  tag: 'product_icon_${product.title}',
+                  tag: UniqueKey(),
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
@@ -291,7 +390,7 @@ class _ProductWalletBanner extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       Text(
-                        'الرصيد المتاح',
+                        context.tr('الرصيد المتاح', 'Available Balance'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,

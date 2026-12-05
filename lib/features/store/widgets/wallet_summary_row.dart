@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/utils/responsive_layout.dart';
 import 'app_surface_card.dart';
 
@@ -45,20 +46,20 @@ class WalletSummaryRow extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Row(
+          Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.add_circle_outline_rounded,
                 size: 16,
                 color: AppColors.primaryViolet,
               ),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  'شحن رصيد',
+                  context.tr('شحن رصيد', 'Top Up'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primaryViolet,
@@ -88,7 +89,12 @@ class WalletSummaryRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
-              const Icon(Icons.chevron_left_rounded, size: 20),
+              Icon(
+                context.isArabic
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                size: 20,
+              ),
             ],
           ),
           SizedBox(height: layout.itemSpacing),

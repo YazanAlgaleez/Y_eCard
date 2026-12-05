@@ -1,7 +1,6 @@
 import '../../../core/storage/app_local_storage.dart';
 import '../models/order_model.dart';
 import '../models/store_transaction_model.dart';
-import 'mock_store_data.dart';
 
 /// Repository that manages store transactions and persistent order history.
 class OrdersRepository {
@@ -9,21 +8,12 @@ class OrdersRepository {
 
   const OrdersRepository({AppLocalStorage? storage}) : _storage = storage;
 
-  /// Loads all transactions combining persistent user orders and initial store activity.
+  /// Loads all real user transactions from persistent local storage.
   List<StoreTransactionModel> getTransactions() {
     final persistentOrders = _storage?.getOrders() ?? [];
-
-    if (persistentOrders.isEmpty) {
-      return MockStoreData.recentTransactions;
-    }
-
-    final convertedOrders =
-        persistentOrders.map((order) => order.toStoreTransaction()).toList();
-
-    return [
-      ...convertedOrders,
-      ...MockStoreData.recentTransactions,
-    ];
+    return persistentOrders
+        .map((order) => order.toStoreTransaction())
+        .toList();
   }
 
   /// Saves a newly completed order into persistent local storage.

@@ -1,9 +1,14 @@
-﻿import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/utils/app_animations.dart';
-import '../../../core/utils/responsive_layout.dart';
-import '../../../core/widgets/app_brand_logo.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/app_animations.dart';
+import '../../../../core/utils/responsive_layout.dart';
+import '../../../../core/widgets/app_brand_logo.dart';
+import '../../../store/screens/home_screen.dart';
+import '../../logic/cubit/auth_cubit.dart';
+import '../../logic/cubit/auth_state.dart';
 import 'login_screen.dart';
 
 /// Cinematic Splash Screen introducing Y eCard brand identity with smooth entrance.
@@ -48,12 +53,16 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // Navigate smoothly to LoginScreen upon splash completion
+    // Navigate smoothly based on authentication state upon splash completion
     Future<void>.delayed(widget.duration, () {
       if (!mounted) return;
+      final authState = context.read<AuthCubit>().state;
+      final isAuthenticated = authState is AuthAuthenticated ||
+          FirebaseAuth.instance.currentUser != null;
+
       Navigator.of(context).pushReplacement(
         SmoothPageRoute<void>(
-          page: const LoginScreen(),
+          page: isAuthenticated ? const HomeScreen() : const LoginScreen(),
           duration: const Duration(milliseconds: 450),
         ),
       );
@@ -72,9 +81,8 @@ class _SplashScreenState extends State<SplashScreen>
     final isDark = theme.brightness == Brightness.dark;
     final layout = ResponsiveLayout.of(context);
 
-    final backgroundColor = isDark
-        ? AppColors.darkBackground
-        : AppColors.lightBackground;
+    final backgroundColor =
+        isDark ? AppColors.darkBackground : AppColors.lightBackground;
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -97,15 +105,13 @@ class _SplashScreenState extends State<SplashScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Emblem with soft glowing gradient
                 AppBrandLogo(
                   size: layout.scaleWidth(88, minFactor: 0.85, maxFactor: 1.25),
-                  fontSize: layout.scaleWidth(48, minFactor: 0.85, maxFactor: 1.25),
+                  fontSize:
+                      layout.scaleWidth(48, minFactor: 0.85, maxFactor: 1.25),
                   borderRadius: 24,
                 ),
                 SizedBox(height: layout.itemSpacing),
-
-                // Brand Title
                 Text(
                   'Y eCard',
                   style: theme.textTheme.headlineSmall?.copyWith(
@@ -115,32 +121,13 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
                 const SizedBox(height: 6),
-
-                // Subtitle
                 Text(
-                  'بوابة البطاقات الرقمية والشحن الفوري',
-                  style: TextStyle(
-                    fontSize: layout.scaledFontSize(14),
-                    fontWeight: FontWeight.w500,
+                  'بوابة البطاقات الرقمية والألعاب',
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: isDark
                         ? AppColors.darkTextSecondary
                         : AppColors.lightTextSecondary,
-                  ),
-                ),
-                SizedBox(height: layout.sectionSpacing),
-
-                // Subtle progress indicator
-                SizedBox(
-                  width: 32,
-                  height: 3,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: const LinearProgressIndicator(
-                      backgroundColor: Colors.transparent,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.emeraldMint,
-                      ),
-                    ),
+                    fontSize: layout.scaledFontSize(14),
                   ),
                 ),
               ],

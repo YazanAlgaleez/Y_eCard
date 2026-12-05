@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_cubit.dart';
 import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/responsive_page_container.dart';
 import '../../../core/widgets/skeleton_card.dart';
+import '../../auth/logic/cubit/user_profile_cubit.dart';
+import '../../auth/logic/cubit/user_profile_state.dart';
 import '../../printer/cubit/printer_cubit.dart';
 import '../../printer/cubit/printer_state.dart';
 import '../data/mock_store_data.dart';
 import '../models/product_model.dart';
+import '../utils/merchant_level_helper.dart';
 import '../widgets/app_surface_card.dart';
 import '../widgets/category_filter_bar.dart';
 import '../widgets/product_grid_card.dart';
@@ -110,8 +114,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final layout = ResponsiveLayout.of(context);
     final filteredProducts = _filteredProducts;
-    final formattedBalance =
-        '${MockStoreData.walletBalance.toStringAsFixed(2)} ${MockStoreData.currencyLabel}';
 
     final quickActionButtons = <Widget>[
       AnimatedPressCard(
@@ -120,8 +122,8 @@ class _HomeScreenState extends State<HomeScreen> {
         child: OutlinedButton.icon(
           onPressed: _openTransactionsHistory,
           icon: const Icon(Icons.receipt_long_rounded, size: 18),
-          label: const Text(
-            'السجل',
+          label: Text(
+            context.tr('السجل', 'History'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -136,7 +138,9 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _openPrinterSettings,
               icon: const Icon(Icons.print_rounded, size: 18),
               label: Text(
-                printerState.isConnected ? 'الطابعة: متصل' : 'الطابعة',
+                printerState.isConnected
+          ? context.tr('الطابعة: متصل', 'Printer: Connected')
+          : context.tr('الطابعة', 'Printer'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -185,11 +189,44 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: layout.itemSpacing),
                     ShimmerSweepEffect(
                       duration: const Duration(milliseconds: 2600),
-                      child: WalletSummaryRow(
-                        balanceLabel: formattedBalance,
-                        tierLabel: MockStoreData.merchantTierLabel,
-                        tierProgress: MockStoreData.merchantTierProgress,
-                        onTierTap: _openMerchantLevels,
+                      child: BlocBuilder<UserProfileCubit, UserProfileState>(
+                        builder: (context, profileState) {
+                          String balanceLabel;
+                          String tierLabel;
+                          double tierProgress = 0.0;
+
+                          if (profileState is UserProfileLoaded) {
+                            final user = profileState.user;
+                            final levelStatus =
+                                MerchantLevelHelper.fromWithdrawals(
+                                    user.totalWithdrawn);
+                            balanceLabel =
+                                '${user.balance.toStringAsFixed(2)} ${MockStoreData.currencyLabel}';
+                            tierLabel = context.tr(
+                                '${levelStatus.currentLevel.title} • مسحوبات: ${user.totalWithdrawn.toStringAsFixed(2)}',
+                                'Level ${levelStatus.currentLevel.levelNumber} • Withdrawn: ${user.totalWithdrawn.toStringAsFixed(2)}',
+                              );
+                            tierProgress = levelStatus.progress;
+                          } else if (profileState is UserProfileLoading ||
+                              profileState is UserProfileInitial) {
+                            balanceLabel = '...';
+                            tierLabel = context.tr('جاري المزامنة...', 'Syncing...');
+                          } else if (profileState is UserProfileError) {
+                            balanceLabel = '--';
+                            tierLabel = context.tr('تعذر المزامنة', 'Sync failed');
+                          } else {
+                            balanceLabel =
+                                '0.00 ${MockStoreData.currencyLabel}';
+                            tierLabel = context.tr('زائر (وضع تجريبي)', 'Guest (Demo Mode)');
+                          }
+
+                          return WalletSummaryRow(
+                            balanceLabel: balanceLabel,
+                            tierLabel: tierLabel,
+                            tierProgress: tierProgress,
+                            onTierTap: _openMerchantLevels,
+                          );
+                        },
                       ),
                     ),
                     SizedBox(height: layout.itemSpacing),
@@ -203,9 +240,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         textInputAction: TextInputAction.search,
                         onChanged: (query) =>
                             setState(() => _searchQuery = query),
-                        decoration: const InputDecoration(
-                          icon: Icon(Icons.search_rounded, size: 20),
-                          hintText: 'ابحث عن ألعاب، بطاقات...',
+                        decoration: InputDecoration(
+                          icon: const Icon(Icons.search_rounded, size: 20),
+                          hintText: context.tr('ابحث عن ألعاب، بطاقات...', 'Search games, cards...'),
                         ),
                       ),
                     ),

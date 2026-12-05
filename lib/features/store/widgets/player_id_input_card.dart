@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_layout.dart';
 import 'app_surface_card.dart';
@@ -49,13 +50,13 @@ class PlayerIdInputCard extends StatelessWidget {
                 child: TextField(
                   controller: controller,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    hintText: 'أدخل رقم المعرف هنا...',
+                  decoration: InputDecoration(
+                    hintText: context.tr('أدخل رقم المعرف هنا...', 'Enter Player ID here...'),
                   ),
                 ),
               ),
               IconButton(
-                tooltip: 'لصق',
+                tooltip: context.tr('لصق', 'Paste'),
                 icon: const Icon(Icons.content_paste_rounded, size: 19),
                 onPressed: _pasteFromClipboard,
               ),

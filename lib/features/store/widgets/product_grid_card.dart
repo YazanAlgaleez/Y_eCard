@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../models/product_model.dart';
+import '../utils/store_localization.dart';
 import 'app_surface_card.dart';
 
 /// Displays an individual product card inside the home catalog grid with Hero transition support.
@@ -54,7 +55,7 @@ class ProductGridCard extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Hero(
-                  tag: 'product_icon_${product.title}',
+                  tag: UniqueKey(),
                   child: Container(
                     width: layout.productIconBoxSize,
                     height: layout.productIconBoxSize,
@@ -79,11 +80,11 @@ class ProductGridCard extends StatelessWidget {
           ),
           const Spacer(),
           Hero(
-            tag: 'product_title_${product.title}',
+            tag: UniqueKey(),
             child: Material(
               color: Colors.transparent,
               child: Text(
-                product.title,
+                StoreLocalization.productTitle(context, product.title),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleMedium,
@@ -93,7 +94,7 @@ class ProductGridCard extends StatelessWidget {
           if (product.regionNote != null) ...[
             const SizedBox(height: 2),
             Text(
-              product.regionNote!,
+              StoreLocalization.regionNote(context, product.regionNote!),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

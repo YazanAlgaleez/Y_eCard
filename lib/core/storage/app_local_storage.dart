@@ -7,6 +7,7 @@ import '../../features/store/models/order_model.dart';
 /// Central local storage service using [SharedPreferences] with safe fallback handling.
 class AppLocalStorage {
   static const String _themeModeKey = 'app_theme_mode';
+  static const String _localeCodeKey = 'app_locale_code';
   static const String _ordersKey = 'app_order_history';
   static const String _lastPrinterMacKey = 'app_last_printer_mac';
   static const String _lastPrinterNameKey = 'app_last_printer_name';
@@ -46,6 +47,30 @@ class AppLocalStorage {
     } catch (e, stackTrace) {
       debugPrint('[AppLocalStorage] getThemeMode failed: $e\n$stackTrace');
       return ThemeMode.light;
+    }
+  }
+
+  // ==================== Locale ====================
+
+  /// Saves the user's preferred language code (`ar` or `en`).
+  Future<bool> saveLocaleCode(String code) async {
+    try {
+      return await _prefs.setString(_localeCodeKey, code);
+    } catch (e, stackTrace) {
+      debugPrint('[AppLocalStorage] saveLocaleCode failed: $e\n$stackTrace');
+      return false;
+    }
+  }
+
+  /// Retrieves the saved language code with a default of `ar`.
+  String getLocaleCode() {
+    try {
+      final saved = _prefs.getString(_localeCodeKey);
+      if (saved == 'ar' || saved == 'en') return saved!;
+      return 'ar';
+    } catch (e, stackTrace) {
+      debugPrint('[AppLocalStorage] getLocaleCode failed: $e\n$stackTrace');
+      return 'ar';
     }
   }
 

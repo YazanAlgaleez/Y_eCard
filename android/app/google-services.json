@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "918202312281",
+    "project_id": "y-ecard",
+    "storage_bucket": "y-ecard.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:918202312281:android:bbf6e3efdbe3f1efb33348",
+        "android_client_info": {
+          "package_name": "com.example.y_ecard"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "918202312281-n6f1q1htoop7sg3k31p87il7na01kp62.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.y_ecard",
+            "certificate_hash": "8914be6daee4d776de253d20ee43e073d035fafd"
+          }
+        },
+        {
+          "client_id": "918202312281-atacobqmocng95q2sskma336h6jjej40.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvGWggq2IeoJmiCB2PEEGWluAD3Ln43zg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "918202312281-atacobqmocng95q2sskma336h6jjej40.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "918202312281-c6srgfncbg5f3glc3cpg0ji2rkvsufem.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.yEcard"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import 'app_surface_card.dart';
 
@@ -24,14 +25,14 @@ class DeliveryTypeSelector extends StatelessWidget {
         children: [
           Expanded(
             child: _DeliverySegmentButton(
-              label: 'شحن مباشر ID',
+              label: context.tr('شحن مباشر ID', 'Direct Top-Up ID'),
               isSelected: isDirectIdSelected,
               onTap: () => onDeliveryTypeChanged(true),
             ),
           ),
           Expanded(
             child: _DeliverySegmentButton(
-              label: 'شراء كود',
+              label: context.tr('شراء كود', 'Buy Code'),
               isSelected: !isDirectIdSelected,
               onTap: () => onDeliveryTypeChanged(false),
             ),

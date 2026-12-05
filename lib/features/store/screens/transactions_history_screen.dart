@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
@@ -31,7 +32,12 @@ class TransactionsHistoryScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: layout.itemSpacing),
-            const ScreenBackHeader(title: 'سجل العمليات وإعادة الطباعة'),
+            ScreenBackHeader(
+              title: context.tr(
+                'سجل العمليات وإعادة الطباعة',
+                'Transactions & Reprint',
+              ),
+            ),
             SizedBox(height: layout.itemSpacing),
             Expanded(
               child: BlocConsumer<PrinterCubit, PrinterState>(
@@ -66,6 +72,18 @@ class TransactionsHistoryScreen extends StatelessWidget {
                 builder: (context, printerState) {
                   final isPrinting = printerState.status == PrinterStatus.printing;
 
+                  if (transactions.isEmpty) {
+                    return Center(
+                      child: Text(
+                        context.tr(
+                          'لا توجد عمليات مسجلة بعد',
+                          'No transactions yet',
+                        ),
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    );
+                  }
+
                   return ListView.separated(
                     padding: EdgeInsets.only(bottom: layout.listBottomPadding),
                     itemCount: transactions.length,
@@ -89,7 +107,10 @@ class TransactionsHistoryScreen extends StatelessWidget {
                                   SnackBar(
                                     width: layout.floatingSnackBarWidth,
                                     content: const Text(
-                                      'يرجى توصيل الطابعة الحرارية من الإعدادات أولاً',
+                                      context.tr(
+              'يرجى توصيل الطابعة الحرارية من الإعدادات أولاً',
+              'Please connect the thermal printer from settings first',
+            ),
                                     ),
                                   ),
                                 );

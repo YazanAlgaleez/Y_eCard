@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../models/merchant_level_model.dart';
@@ -126,10 +127,10 @@ class _TierStatusBadge extends StatelessWidget {
 
     if (isCurrentLevel) {
       badgeColor = AppColors.primaryViolet;
-      badgeText = 'الحالي • $discountLabel';
+      badgeText = context.tr('الحالي • $discountLabel', 'Current • $discountLabel');
     } else if (isUnlocked) {
       badgeColor = AppColors.emeraldMint;
-      badgeText = 'مفتوح';
+      badgeText = context.tr('مفتوح', 'Unlocked');
     } else {
       badgeColor = AppColors.accentAmber;
       badgeText = discountLabel;

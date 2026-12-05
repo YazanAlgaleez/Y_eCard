@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_animations.dart';
 import '../../../core/utils/responsive_layout.dart';
+import '../utils/store_localization.dart';
 
 /// Horizontal scrollable category filter chips for the product catalog with smooth transitions.
 class CategoryFilterBar extends StatelessWidget {
@@ -61,7 +62,7 @@ class CategoryFilterBar extends StatelessWidget {
                     color: isSelected ? AppColors.pureWhite : Theme.of(context).textTheme.bodyMedium?.color,
                   ),
                   child: Text(
-                    category,
+                    StoreLocalization.category(context, category),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

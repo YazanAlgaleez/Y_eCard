@@ -201,6 +201,20 @@ class UserRepository {
     await _firestore.collection('users').doc(uid).delete();
   }
 
+  /// Streams all transfers received by [targetUid] ordered by newest first.
+  Stream<List<AdminTransferModel>> watchUserReceivedTransfers(String targetUid) {
+    return _firestore
+        .collection('admin_transfers')
+        .where('targetUserId', isEqualTo: targetUid)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => AdminTransferModel.fromMap(doc.data(), id: doc.id))
+              .toList(),
+        );
+  }
+
   /// Streams all transfers performed by [adminUid] ordered by newest first.
   Stream<List<AdminTransferModel>> watchAdminTransfers(String adminUid) {
     return _firestore
